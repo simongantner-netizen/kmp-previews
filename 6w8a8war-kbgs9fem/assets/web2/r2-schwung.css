@@ -226,7 +226,7 @@ html.bewegt .foto-vorhang { transform: scaleY(1); }
 .jahr-voll > span { display: block; padding: 0 .06em .1em; will-change: transform; }
 .station-rolle, .station-satz { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
 .station-rolle > span, .station-satz > span { display: inline-block; will-change: transform; }
-.station-rolle { margin-top: var(--band-h); font-size: clamp(22px, min(2vw, 3.6vh), 38px); font-weight: var(--gw-titel); letter-spacing: -.024em; line-height: 1.1; }
+.station-rolle { margin-top: calc(var(--band-h) + clamp(18px, 3.4vh, 40px));    font-size: clamp(22px, min(2vw, 3.6vh), 38px); font-weight: var(--gw-titel); letter-spacing: -.024em; line-height: 1.1; }
 .station-satz { margin-top: 8px; color: var(--text-2); font-size: var(--g-fliess); }
 .station-text { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 18px -.1em -.14em; max-width: min(25em, 100%); }
 .station-text > span { display: block; font-size: clamp(15.5px, 1.06vw, 19px); line-height: 1.55; text-wrap: pretty; will-change: transform; }

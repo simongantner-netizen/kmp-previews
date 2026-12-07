@@ -305,7 +305,8 @@
     if (spurEl && LB.length) {
       const j = LB[0].jahr, r = LB[0].rolle.parentNode, jUnten = spurEl.offsetTop + j.offsetTop + j.offsetHeight;
       zb.sticky = getComputedStyle(spurEl).position === "absolute";
-      const bandH = Math.max(60, spurEl.offsetTop + r.offsetTop - jUnten + (zb.sticky ? 0 : 0));
+      const luft = Math.min(40, Math.max(18, innerHeight * .034));
+      const bandH = Math.max(60, spurEl.offsetTop + r.offsetTop - jUnten - luft);
       zeitBand.style.top = jUnten + "px"; zeitBand.style.height = bandH + "px";
       zb.w = zeitBand.offsetWidth; zb.h = bandH;
       LB.forEach(o => { o.mitte = o.jahr.offsetLeft + o.jahr.offsetWidth / 2; o.alt = ""; });
