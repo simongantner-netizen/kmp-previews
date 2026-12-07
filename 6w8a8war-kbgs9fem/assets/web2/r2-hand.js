@@ -95,7 +95,10 @@
     const [x] = l, fs = parseFloat(getComputedStyle(M.el).fontSize), w = M.el.offsetWidth, grund = ls[1];
     let typ = M.wunsch.replace(/-\d+$/, "");
     if (typ !== "kreis" && typ !== "unterstrich") typ = M.el.textContent.trim().length <= 7 ? "kreis" : "unterstrich";
-    const box = typ === "kreis"
+    const zahl = /^\d{4}$/.test(M.el.textContent.trim());
+    const box = typ === "kreis" && zahl
+      ? { x: x - .42 * fs, y: grund - 1.06 * fs, b: w + .84 * fs, h: 1.4 * fs }
+      : typ === "kreis"
       ? { x: x - .24 * fs, y: grund - .36 * fs - .6 * fs, b: w + .48 * fs, h: 1.2 * fs }
       : { x: x + .01 * fs, y: grund + .11 * fs, b: w + .01 * fs, h: .15 * fs };
     let art = /-\d+$/.test(M.wunsch) ? M.wunsch : null;
