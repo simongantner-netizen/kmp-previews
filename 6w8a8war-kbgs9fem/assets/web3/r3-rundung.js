@@ -112,7 +112,7 @@
     }).catch(() => {});
   };
   const karten = () => {
-    const ks = [...document.querySelectorAll(".karte")];
+    const ks = [...document.querySelectorAll(".karte, .nav-kontakt")];
     ks.forEach(k => ["pointerenter", "pointerleave"].forEach(ev => k.addEventListener(ev, e => {
       if (e.pointerType === "touch") return;
       const r = k.getBoundingClientRect(); let x = e.clientX - r.left, y = e.clientY - r.top;
@@ -125,7 +125,7 @@
       k.classList.remove("springt");
       k.classList.toggle("voll", ev === "pointerenter"); })));
     if (matchMedia("(hover: none)").matches) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("voll", e.isIntersecting)),
-      { rootMargin: "-38% 0px -38% 0px" }); ks.forEach(k => io2.observe(k)); }
+      { rootMargin: "-38% 0px -38% 0px" }); ks.filter(k => k.classList.contains("karte")).forEach(k => io2.observe(k)); }
   };
   let nachWelt = () => {};
   const weltSetzen = (n, still) => {
@@ -168,10 +168,31 @@
     formular(); return;
   }
   gsap.registerPlugin(ScrollTrigger);
+  const swEl = document.getElementById("seitwaerts"), swKlebt = swEl.querySelector(".sw-klebt"), swSpur = swEl.querySelector(".sw-spur");
+  const swTafeln = [...swSpur.querySelectorAll(".sw-tafel")];
+  const swInnen = swTafeln.map(t => t.querySelector(".ref-innen, .rahmen, .stimme-innen"));
+  const swLogos = [...swEl.querySelectorAll(".logo-fenster")], swWeg = swEl.querySelector(".sw-weg span");
+  const sw = { an: false, ziel: 0, p: 0, v: 0, halte: [0], wege: [], summe: 1, lead: .05, neig: 0, sicht: false, W: 1 };
+  const swHalte = () => {
+    const W = swKlebt.clientWidth; sw.W = W;
+    swTafeln.forEach(t => { t._l = t.offsetLeft; t._w = t.offsetWidth; });
+    const st = swTafeln.slice(2);
+    sw.halte = [0, ...st.map(t => -(t._l - (W - t._w) / 2))].map(x => Math.min(0, x));
+    sw.wege = sw.halte.slice(1).map((x, i) => Math.abs(x - sw.halte[i]));
+    sw.summe = sw.wege.reduce((a, b) => a + b, 0) || 1;
+  };
+  const swModus = () => {
+    const an = mqBreit.matches; H.classList.toggle("sw", an); sw.an = an;
+    if (!an) { swEl.style.removeProperty("--sw-hoehe"); [swSpur, ...swInnen, ...swLogos, swWeg].forEach(e => { e.style.transform = ""; e._t = undefined; }); return; }
+    swHalte();
+    const lauf = sw.summe * .47 + innerHeight * .25; sw.lead = innerHeight * .12 / lauf;
+    swEl.style.setProperty("--sw-hoehe", `${Math.round(lauf + innerHeight)}px`);
+  };
+  swModus();
   const heroW = woerter(document.querySelector(".hero-titel"));
   const haltungW = woerter(haltungEl);
   H.classList.add("geteilt");
-  let tempo = 0, schub = 0;
+  let tempo = 0;
   const lenis = new Lenis({ lerp: .09, smoothWheel: true, syncTouch: false });
   menueLenis = lenis;
   let navWeg = false;
@@ -210,7 +231,6 @@
     const jetzt = performance.now(), dt = Math.min(.05, (jetzt - letzt) / 1000); letzt = jetzt;
     const ziel = Math.min(1, Math.abs(lenis.velocity || 0) / 55);
     unruhe += (ziel - unruhe) * Math.min(1, dt * (ziel > unruhe ? 7 : 1.4));
-    const sZiel = klemm(Math.abs(tempo) / 42); schub += (sZiel - schub) * (1 - Math.exp(-dt * (sZiel > schub ? 6 : 1.6)));
     tempo *= Math.exp(-dt * 4);
     feder(auftakt, 60, dt, 1); feder(kontaktAuf, 40, dt, 1);
     auftakt.ziel = klemm((lenis.scroll - auftakt.top) / auftakt.lauf);
@@ -248,8 +268,11 @@
       onComplete: () => { if (ziel === 0) return; const f = id === "#kontakt" ? document.getElementById("f-name") : ziel;
         if (!f.hasAttribute("tabindex") && !f.matches("input")) f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); } });
   });
-  gsap.fromTo(mqBreit.matches && innerWidth >= 1100 ? ".nav .wortmarke, .nav li" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
+  const navBreit = mqBreit.matches && innerWidth >= 1100;
+  gsap.fromTo(navBreit ? ".nav .wortmarke, .nav li:not(.nav-kontakt-li)" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
     { y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: .07, delay: .15, clearProps: "transform" });
+  gsap.fromTo(navBreit ? ".nav-kontakt-li" : ".kopf-kontakt", { x: 46, opacity: 0, scale: .86 },
+    { x: 0, opacity: 1, scale: 1, duration: 1.25, ease: "back.out(1.7)", delay: .62, clearProps: "transform" });
   const tl = gsap.timeline({ delay: .2, onComplete: () => { heroAuf.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); geladen = true; } });
   tl.fromTo(".hero-person img", { opacity: 0, yPercent: 8 }, { opacity: 1, yPercent: 0, duration: 1.8, ease: "expo.out" }, 0)
     .to(intro, { p: 1, duration: 2.2, ease: "expo.out" }, .1)
@@ -358,17 +381,31 @@
     const t = li.querySelector(".trenn"); if (t) { t.style.transitionDelay = Math.max(0, i * .34 - .14) + "s"; t.classList.add("an"); }
     gsap.to(li.querySelector(".logo-bild"), { yPercent: 0, duration: 1.6, ease: "expo.out", delay: .12 + i * .34 });
   }) });
-  const band = document.querySelector(".band"), spur = band.querySelector(".band-spur");
-  const orig = [...spur.children];
-  for (let n = 0; n < 3; n++) orig.forEach(f => { const k = f.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.setAttribute("inert", ""); spur.append(k); });
-  const periode = () => spur.children[orig.length].offsetLeft - orig[0].offsetLeft;
-  let halbe = periode(), versatz = 0, bandTempo = 0, bandHalt = false;
-  new ResizeObserver(() => { halbe = periode(); }).observe(spur);
-  band.addEventListener("pointerenter", () => { bandHalt = true; }); band.addEventListener("pointerleave", () => { bandHalt = false; });
-  band.addEventListener("focusin", () => { bandHalt = true; }); band.addEventListener("focusout", () => { bandHalt = false; });
-  gsap.ticker.add((t, dms) => { const dt = Math.min(.05, dms / 1000), ziel = bandHalt ? 0 : 34 + schub * 160;
-    bandTempo += (ziel - bandTempo) * (1 - Math.exp(-dt * (bandHalt ? 5 : 2.5))); versatz -= bandTempo * dt;
-    if (versatz <= -halbe) versatz += halbe; spur.style.transform = `translate3d(${versatz.toFixed(2)}px,0,0)`; });
+  const swX = q => { let d = q * sw.summe;
+    for (let i = 0; i < sw.wege.length; i++) { const w = sw.wege[i];
+      if (d <= w || i === sw.wege.length - 1) return lerp(sw.halte[i], sw.halte[i + 1], glatt(0, .58, klemm(d / Math.max(1, w)))); d -= w; }
+    return 0; };
+  const swZeichnen = () => {
+    if (!sw.an || sw.halte.length < 2) return;
+    const q = klemm((sw.p - sw.lead) / (1 - 2 * sw.lead)), x = swX(q), W = sw.W, n = sw.neig.toFixed(2);
+    setze(swSpur, `translate3d(${x.toFixed(1)}px,0,0)`);
+    for (let i = 1; i < swTafeln.length; i++) { const t = swTafeln[i], c = t._l + t._w / 2 + x - W / 2;
+      setze(swInnen[i], `translate3d(${(-c * .04).toFixed(1)}px,0,0) skewX(${n}deg)`); }
+    swLogos.forEach((l, i) => setze(l, `translate3d(${(-x * (.03 + i * .06)).toFixed(1)}px,0,0) skewX(${n}deg)`));
+    setze(swWeg, `scaleX(${q.toFixed(4)})`);
+  };
+  ScrollTrigger.create({ trigger: swEl, start: "top top", end: "bottom bottom",
+    onUpdate: s => { sw.ziel = s.progress; }, onRefresh: s => { sw.ziel = s.progress; if (sw.an) swHalte(); } });
+  ScrollTrigger.create({ trigger: swEl, start: "top bottom", end: "bottom top", onToggle: s => { sw.sicht = s.isActive; } });
+  gsap.ticker.add((t, dms) => {
+    if (!sw.an) return;
+    const dt = Math.min(.05, dms / 1000); feder(sw, 90, dt);
+    const nz = -klemm(tempo / 40, -1, 1) * 5; sw.neig += (nz - sw.neig) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(sw.neig) < .005) sw.neig = 0;
+    if (sw.sicht) swZeichnen();
+  });
+  addEventListener("resize", swModus);
+  mqBreit.addEventListener("change", () => { swModus(); ScrollTrigger.refresh(); });
   if (fein) document.querySelectorAll(".magnet").forEach(el => {
     const qx = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" }), qy = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
     el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .3); qy((e.clientY - r.top - r.height / 2) * .35); });

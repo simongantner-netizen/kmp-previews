@@ -24,78 +24,158 @@
     return p < .4 ? .5 - .5 * Math.cos(Math.PI * p / .4) : .5 + .5 * Math.cos(Math.PI * (p - .4) / .6); };
   const welle = (t, per, ph = 0) => Math.sin(t * 2 * Math.PI / per + ph);
   const RAD = Math.PI / 180;
-  const P = {};
-  ["ecke", "seite", "front", "boden"].forEach(n => { const c = document.querySelector(".puls-" + n);
-    if (c) P[n] = { c, i: c.querySelector("i"), sicht: true, t: "" }; });
+  const STANDARD = {
+    kopf: { form: "rund", breit: { ax: 0, ay: 1, rx: .56, ry: .52 }, schmal: { ax: 0, ay: 1, rx: .9, ry: .36 },
+      voll: .1, weiss: 1, weich: .85, deckkraft: 1, atem: .26, wandern: .04, kippen: 6, phase: 0 },
+    warum: { form: "rund", breit: { ax: 1, ay: .52, rx: .42, ry: .38 }, schmal: { ax: 1, ay: .76, rx: .8, ry: .26 },
+      voll: .1, weiss: 1, weich: .85, deckkraft: 1, atem: .24, wandern: .08, kippen: 5, phase: 3 },
+    ansatz: { form: "gerade", breit: { ax: 0, ay: .5, tiefe: .37 }, schmal: { ax: 0, ay: 1, tiefe: .4 },
+      voll: .05, weiss: 1, weich: .85, deckkraft: 1, atem: .2, wandern: .1, kippen: 4, phase: 6 },
+    angebot: { form: "rund", breit: { ax: 0, ay: 1, rx: 1.15, ry: .95 }, schmal: { ax: 0, ay: 1, rx: 1.2, ry: .9 },
+      voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .14, wandern: .03, kippen: 3, phase: 2 },
+    kontakt: { form: "gerade", breit: { ax: .5, ay: 1, tiefe: .3 }, schmal: { ax: .5, ay: 1, tiefe: .24 },
+      voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .22, wandern: .12, kippen: 2.4, phase: 1 }
+  };
+  const NAMEN = Object.keys(STANDARD);
+  const klon = o => JSON.parse(JSON.stringify(o));
+  const mischen = (std, neu) => { const o = klon(std); if (!neu || typeof neu !== "object") return o;
+    Object.keys(neu).forEach(k => { if (k === "breit" || k === "schmal") o[k] = { ...o[k], ...neu[k] }; else if (k in o) o[k] = neu[k]; });
+    return o; };
+  const CFG = {}; NAMEN.forEach(n => { CFG[n] = klon(STANDARD[n]); });
+  const lokal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const probe = /[?&]probe\b/.test(location.search);
+  const cfgBereit = lokal ? fetch(`werkstatt/web-puls${probe ? "-probe" : ""}.json`, { cache: "no-store" })
+    .then(r => r.ok ? r.json() : {}).catch(() => ({})) : Promise.resolve({});
+  const fmt = () => mqBreit.matches ? "breit" : "schmal";
+  const randVon = (ax, ay, gerade) => {
+    const e = .002; let nx = ax <= e ? -1 : ax >= 1 - e ? 1 : 0, ny = ay <= e ? -1 : ay >= 1 - e ? 1 : 0;
+    if (!nx && !ny) { const d = [ax, 1 - ax, ay, 1 - ay], m = Math.min(...d);
+      if (m === d[0]) nx = -1; else if (m === d[1]) nx = 1; else if (m === d[2]) ny = -1; else ny = 1; }
+    if (gerade && nx && ny) nx = 0;
+    return { nx, ny };
+  };
+  const profil = (c, u) => { if (u <= c.voll) return 1; if (u >= c.weiss) return 0;
+    const t = (u - c.voll) / Math.max(.001, c.weiss - c.voll);
+    return (1 - t) * (1 - c.weich) + (.5 + .5 * Math.cos(Math.PI * t)) * c.weich; };
+  const stufen = (c, von = 0, bis = 1) => {
+    const us = [0]; if (c.voll > 0) us.push(c.voll);
+    for (let k = 1; k < 32; k++) us.push(c.voll + (c.weiss - c.voll) * k / 32);
+    us.push(c.weiss); if (c.weiss < 1) us.push(1);
+    let vor = -1;
+    return us.filter(u => { const ok = u > vor + 1e-6 && u <= 1 + 1e-9; if (ok) vor = u; return ok; })
+      .map(u => `rgba(233,87,63,${(profil(c, u) * c.deckkraft).toFixed(3)}) ${((von + (bis - von) * u) * 100).toFixed(3)}%`).join(",");
+  };
+  const VL = [];
+  const neuerVerlauf = (name, c, extra = {}) => {
+    const v = { name, c, i: c.querySelector("i"), cfg: CFG[name], g: null, grenze: 1, t: "", sicht: true,
+      ein: { ziel: bewegt ? 0 : 1, p: bewegt ? 0 : 1, v: 0 }, ax: null, ay: null, ...extra };
+    VL.push(v); return v;
+  };
+  const verlaufVon = n => VL.find(v => v.name === n);
+  function verlaufBauen(v) {
+    const c = v.cfg, f = c[fmt()], cw = v.c.clientWidth, ch = v.c.clientHeight;
+    if (!cw || !ch || !v.i) return;
+    const ax = v.ax != null ? v.ax : f.ax, ay = v.ay != null ? v.ay : f.ay, gerade = c.form === "gerade", r = randVon(ax, ay, gerade);
+    const g = { cw, ch, ax: ax * cw, ay: ay * ch, nx: r.nx, ny: r.ny, gerade }, st = v.i.style;
+    if (!gerade) {
+      g.Rx = Math.max(8, f.rx * cw); g.Ry = Math.max(8, f.ry * ch);
+      st.left = (g.ax - g.Rx).toFixed(1) + "px"; st.top = (g.ay - g.Ry).toFixed(1) + "px";
+      st.width = (2 * g.Rx).toFixed(1) + "px"; st.height = (2 * g.Ry).toFixed(1) + "px"; st.transformOrigin = "50% 50%";
+      st.background = `radial-gradient(closest-side,${stufen(c)})`;
+    } else {
+      const quer = r.nx !== 0, L = quer ? cw : ch, Q = quer ? ch : cw;
+      g.T = Math.max(8, (f.tiefe || .3) * L); g.O = Math.max(260, .5 * L);
+      const lang = 1.5 * Q, start = -.25 * Q, voll = g.O / (g.O + g.T);
+      const richtung = quer ? (r.nx < 0 ? "to right" : "to left") : (r.ny < 0 ? "to bottom" : "to top");
+      st.background = `linear-gradient(${richtung},rgba(233,87,63,${c.deckkraft}) 0%,${stufen(c, voll, 1)})`;
+      if (quer) { st.top = start.toFixed(1) + "px"; st.height = lang.toFixed(1) + "px"; st.width = (g.O + g.T).toFixed(1) + "px";
+        st.left = (r.nx < 0 ? -g.O : cw - g.T).toFixed(1) + "px"; st.transformOrigin = `${(r.nx < 0 ? g.O : g.T).toFixed(1)}px ${(g.ay - start).toFixed(1)}px`; }
+      else { st.left = start.toFixed(1) + "px"; st.width = lang.toFixed(1) + "px"; st.height = (g.O + g.T).toFixed(1) + "px";
+        st.top = (r.ny < 0 ? -g.O : ch - g.T).toFixed(1) + "px"; st.transformOrigin = `${(g.ax - start).toFixed(1)}px ${(r.ny < 0 ? g.O : g.T).toFixed(1)}px`; }
+    }
+    v.g = g; v.t = "";
+    v.c.classList.toggle("auslauf", v.name !== "angebot" && (!!r.nx && !r.ny || !bewegt && v.name !== "kontakt"));
+    v.grenze = 1; v.grenze = kopfschutz(v);
+  }
+  const haltungAus = (v, a, kf, wf, ua, ein, skala = 1) => {
+    const c = v.cfg, g = v.g, raus = 1 - klemm(ein);
+    const s = (1 - c.atem * (1 - a)) * skala * (1 + .05 * ua) * v.grenze, kipp = c.kippen * kf, w = c.wandern * wf;
+    if (!g.gerade) {
+      let tx = 0, ty = 0;
+      if (g.nx && !g.ny) ty = w * g.ch; else tx = w * g.cw;
+      tx += g.nx * raus * g.Rx * 1.08; ty += g.ny * raus * g.Ry * 1.08;
+      return { tx, ty, kipp, sx: s, sy: s };
+    }
+    const sn = s * (1 + w), tief = g.T * 1.12 * (1 + Math.abs(c.wandern)) + Math.abs(Math.sin(c.kippen * 1.2 * RAD)) * (g.nx ? g.ch : g.cw) * .8;
+    return { tx: g.nx * raus * tief, ty: g.ny * raus * tief, kipp, sx: g.nx ? sn : 1, sy: g.nx ? 1 : sn };
+  };
+  function verlaufHaltung(v, t, z) {
+    const c = v.cfg, ruhig = !!z.ruhig, u = ruhig ? 0 : klemm(z.u || 0, -1.3, 1.3);
+    const a = z.a != null ? z.a : ruhig ? .6 : atem(t + c.phase);
+    const kf = ruhig ? 0 : klemm(.8 * welle(t, 9 + c.phase % 4, c.phase) + .4 * u, -1.2, 1.2);
+    const wf = ruhig ? 0 : welle(t, 13, c.phase * .7);
+    return haltungAus(v, a, kf, wf, Math.min(1, Math.abs(u)), z.ein, z.skala);
+  }
+  const transformVon = p => `translate3d(${p.tx.toFixed(2)}px,${p.ty.toFixed(2)}px,0) rotate(${p.kipp.toFixed(3)}deg) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)})`;
+  function verlaufZeichnen(v, t, z) {
+    if (!v.g) return;
+    const w = z.ein <= .0005 ? "translate3d(0,0,0) scale(0)" : transformVon(verlaufHaltung(v, t, z));
+    if (v.t !== w) { v.i.style.transform = w; v.t = w; }
+  }
+  function deckkraftBei(v, p, x, y) {
+    const g = v.g, c = v.cfg, k = -p.kipp * RAD, dx = x - g.ax - p.tx, dy = y - g.ay - p.ty;
+    const lx = dx * Math.cos(k) - dy * Math.sin(k), ly = dx * Math.sin(k) + dy * Math.cos(k);
+    if (!g.gerade) return profil(c, Math.hypot(lx / (g.Rx * p.sx), ly / (g.Ry * p.sy))) * c.deckkraft;
+    const innen = g.nx ? -g.nx * lx : -g.ny * ly, T = g.T * (g.nx ? p.sx : p.sy);
+    return (innen <= 0 ? 1 : profil(c, innen / T)) * c.deckkraft;
+  }
+  const aeusserste = v => { const o = []; [-1.2, 0, 1.2].forEach(kf => [-1, 0, 1].forEach(wf => o.push(haltungAus(v, 1, kf, wf, 1, 1)))); return o; };
+  function kopfschutz(v) {
+    const pts = v.kopf ? v.kopf() : null; if (!pts || !pts.length || !v.g) return 1;
+    const zuViel = gr => { v.grenze = gr; return aeusserste(v).some(p => pts.some(([x, y]) => deckkraftBei(v, p, x, y) > .015)); };
+    if (!zuViel(1)) return 1;
+    let lo = 0, hi = 1; for (let n = 0; n < 18; n++) { const m = (lo + hi) / 2; if (zuViel(m)) hi = m; else lo = m; }
+    return lo;
+  }
+  const gesicht = (bild, behaelter, fxs, fys) => () => {
+    const b = bild(); if (!b) return null; const r = b.getBoundingClientRect(), cr = behaelter.getBoundingClientRect();
+    if (!r.width) return null; const o = [];
+    fys.forEach(fy => fxs.forEach(fx => o.push([r.left - cr.left + r.width * fx, r.top - cr.top + r.height * fy]))); return o;
+  };
+  const behaelter = n => document.querySelector(`.puls[data-verlauf="${n}"]`);
+  if (behaelter("kopf")) {
+    const c = behaelter("kopf");
+    neuerVerlauf("kopf", c, { kopf: () => { const fig = document.querySelector(".hero-person"); if (!fig) return null;
+      const fl = fig.offsetLeft, ft = fig.offsetTop, fw = fig.offsetWidth, fh = fig.offsetHeight, o = [];
+      [.02, .1, .18, .24, .33, .41].forEach(fy => [.22, .3, .4, .52, .64, .72, .8].forEach(fx => o.push([fl + fw * fx, ft + fh * fy]))); return o; } });
+  }
+  if (behaelter("warum")) neuerVerlauf("warum", behaelter("warum"));
+  if (behaelter("ansatz")) neuerVerlauf("ansatz", behaelter("ansatz"));
+  if (behaelter("kontakt")) { const c = behaelter("kontakt");
+    neuerVerlauf("kontakt", c, { kopf: gesicht(() => document.querySelector(".kontakt-bild"), c, [.15, .3, .5, .7, .85], [.12, .25, .4, .55, .7]) }); }
+  const kartenV = [...document.querySelectorAll(".karte")].map(k => {
+    const c = document.createElement("span"); c.className = "puls puls-karte"; c.dataset.verlauf = "angebot"; c.setAttribute("aria-hidden", "true");
+    c.append(document.createElement("i")); k.prepend(c);
+    return neuerVerlauf("angebot", c, { karte: k, ein: { ziel: 0, p: 0, v: 0 } });
+  });
+  const alleBauen = () => VL.forEach(verlaufBauen);
+  let tWerk = null;
+  const WK = { aktiv: false, zwinge: null };
   const unruhe = { ziel: 0, p: 0, v: 0 };
-  const frontEin = { ziel: bewegt ? 0 : 1, p: bewegt ? 0 : 1, v: 0 };
-  const bodenEin = { ziel: bewegt ? 0 : 1, p: bewegt ? 0 : 1, v: 0 };
   let eckeStart = bewegt ? Infinity : -1e9;
-  const M = { ok: false, ecke: { cw: 1, ch: 1, grenze: 1 }, seite: { cw: 1, ch: 1, rx: 0 }, front: { ch: 1, fb: 40, k: .35 },
-    boden: { cw: 1, L: 200, D: 40, rmax: 0 } };
-  const E = { atemMax: 1, unruheMax: 1.06 };
-  const pulsMessen = () => {
-    const fig = document.querySelector(".hero-person");
-    if (P.ecke && fig) { const c = P.ecke.c, cw = c.clientWidth, ch = c.clientHeight, rx = P.ecke.i.offsetWidth / 2, ry = P.ecke.i.offsetHeight / 2;
-      const fl = fig.offsetLeft, ft = fig.offsetTop, fw = fig.offsetWidth, fh = fig.offsetHeight, drift = .03 * cw;
-      let dmin = Infinity;
-      [.02, .1, .18, .24, .33, .41].forEach(fy => [.22, .3, .4, .52, .64, .72, .8].forEach(fx => {
-        const dx = Math.max(0, fl + fw * fx - drift), dy = Math.max(0, ch - (ft + fh * fy));
-        dmin = Math.min(dmin, Math.hypot(dx / rx, dy / ry)); }));
-      M.ecke = { cw, ch, grenze: rx && ry ? Math.min(1, dmin / (E.atemMax * E.unruheMax * 1.12)) : 1 }; }
-    if (P.seite) { const c = P.seite.c; M.seite = { cw: c.clientWidth, ch: c.clientHeight, rx: P.seite.i.offsetWidth / 2 }; }
-    const raster = document.querySelector(".ansatz-raster");
-    if (P.front && raster) { const c = P.front.c, ch = c.clientHeight, links = raster.getBoundingClientRect().left - c.getBoundingClientRect().left;
-      const k = .35, fb = Math.max(18, (links - 14) / (1.1 + k));
-      M.front = { ch, fb, k }; P.front.i.style.setProperty("--fb", Math.round(fb) + "px"); }
-    const kr = document.querySelector(".kontakt-raster");
-    if (P.boden && kr) { const c = P.boden.c, cr = c.getBoundingClientRect(), ch = c.clientHeight, cw = c.clientWidth;
-      const fB = kr.getBoundingClientRect().bottom - cr.top, rmax = 1.6 * RAD, kipp = Math.sin(rmax) * cw * .5;
-      const L = Math.max(120, (ch - fB - 32 - 2 * kipp) / 1.44), D = .18 * L + kipp + 4, bt = ch - D - L;
-      M.boden = { cw, L, D, rmax };
-      P.boden.i.style.setProperty("--bt", Math.round(bt) + "px"); P.boden.i.style.setProperty("--bh", Math.round(L) + "px"); }
-    M.ok = true; Object.values(P).forEach(p => { p.t = ""; });
-  };
-  const setzeT = (p, w) => { if (p.t !== w) { p.i.style.transform = w; p.t = w; } };
-  const pulsZeichnen = (t, s, ruhig) => {
-    if (!M.ok) return;
-    const u = ruhig ? 0 : klemm(unruhe.p, -1.3, 1.3), ua = Math.abs(u);
-    if (P.ecke && P.ecke.sicht) {
-      const a = ruhig ? .7 : atem(t), an = ruhig ? 1 : aus3((performance.now() - eckeStart) / 2600), m = M.ecke;
-      const zurueck = ruhig ? 1 : 1 - sinus((s - AUF.ecke[0]) / (AUF.ecke[1] - AUF.ecke[0]));
-      const sc = (.8 + .2 * a) * (1 + .05 * Math.min(1, ua)) * m.grenze * an * zurueck;
-      const dx = ruhig ? 0 : .03 * m.cw * welle(t, 13), r = ruhig ? 0 : 4 * welle(t, 17, 1);
-      setzeT(P.ecke, sc < .001 ? "scale(0)" : `translate3d(${dx.toFixed(2)}px,0,0) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`);
-    }
-    if (P.seite && P.seite.sicht) {
-      const a = ruhig ? .7 : atem(t + 3), m = M.seite, ein = ruhig ? 1 : sinus((s - AUF.seite[0]) / (AUF.seite[1] - AUF.seite[0]));
-      const hub = mqBreit.matches ? .09 : .05;
-      const tx = (1 - ein) * m.rx * 1.04, ty = ruhig ? 0 : m.ch * (hub * welle(t, 11, 1) - .05 * u), r = ruhig ? 0 : 3.5 * welle(t, 15, 2) + 2.5 * u;
-      const sc = (.84 + .16 * a) * (.9 + .1 * ein) * (1 + .04 * Math.min(1, ua));
-      setzeT(P.seite, ein <= 0 ? "translate3d(200%,0,0)" : `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${sc.toFixed(4)})`);
-    }
-    if (P.front && P.front.sicht) {
-      const a = ruhig ? .7 : atem(t + 6), m = M.front, ein = klemm(frontEin.p, 0, 1.1);
-      const stufe = ruhig ? 1 : lerp(.76, 1, klemm(buehne.p));
-      const sx = (.7 + .3 * a) * stufe * (1 + .1 * Math.min(1, ua)) * ein;
-      const rmax = Math.atan(m.k * m.fb / (.5 * m.ch)) / RAD, r = ruhig ? 0 : rmax * klemm(.7 * welle(t, 9) + .3 * u, -1, 1) * Math.min(1, ein);
-      setzeT(P.front, sx < .001 ? "scaleX(0)" : `rotate(${r.toFixed(3)}deg) scaleX(${sx.toFixed(4)})`);
-    }
-    if (P.boden && P.boden.sicht) {
-      const a = ruhig ? .5 : atem(t + 1), m = M.boden, ein = klemm(bodenEin.p, 0, 1.05);
-      const ty = -(a - .5) * .36 * m.L - .08 * m.L * Math.min(1, ua) + (1 - Math.min(1, ein)) * m.D * .9;
-      const r = ruhig ? 0 : (m.rmax / RAD) * klemm(.75 * welle(t, 12, 2) + .25 * u, -1, 1), sy = .5 + .5 * Math.min(1, ein);
-      setzeT(P.boden, `translate3d(0,${ty.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scaleY(${sy.toFixed(4)})`);
-    }
-  };
-  const pulsSicht = new IntersectionObserver(es => es.forEach(e => { const p = Object.values(P).find(q => q.c === e.target); if (p) p.sicht = e.isIntersecting; }),
+  const stillZeichnen = () => VL.forEach(v => verlaufZeichnen(v, 0, { ein: v.ein.p, ruhig: true, a: tWerk }));
+  const verlaufRo = new ResizeObserver(() => { alleBauen(); if (!bewegt) stillZeichnen(); });
+  VL.forEach(v => verlaufRo.observe(v.c));
+  [".hero-person", ".kontakt-bild"].forEach(q => { const el = document.querySelector(q); if (el) verlaufRo.observe(el); });
+  const sichtIo = new IntersectionObserver(es => es.forEach(e => { const v = VL.find(q => q.c === e.target); if (v) v.sicht = e.isIntersecting; }),
     { rootMargin: "120px 0px" });
-  if (bewegt) Object.values(P).forEach(p => { p.sicht = false; pulsSicht.observe(p.c); });
-  const pulsRo = new ResizeObserver(() => { pulsMessen(); if (!bewegt) pulsZeichnen(0, 9, true); });
-  Object.values(P).forEach(p => pulsRo.observe(p.c));
-  [".hero-person", ".ansatz-raster", ".kontakt-raster"].forEach(q => { const el = document.querySelector(q); if (el) pulsRo.observe(el); });
-  addEventListener("load", pulsMessen); document.fonts && document.fonts.ready.then(pulsMessen);
-  pulsMessen();
+  if (bewegt) VL.forEach(v => { v.sicht = false; sichtIo.observe(v.c); });
+  alleBauen();
+  cfgBereit.then(j => { NAMEN.forEach(n => { CFG[n] = mischen(STANDARD[n], j && j[n]); }); VL.forEach(v => { v.cfg = CFG[v.name]; });
+    alleBauen(); if (!bewegt) stillZeichnen(); });
+  addEventListener("load", () => { alleBauen(); if (!bewegt) stillZeichnen(); });
+  document.fonts && document.fonts.ready.then(() => { alleBauen(); if (!bewegt) stillZeichnen(); });
+  const ansatzZiel = { rein: 0, raus: 0 };
   let nachSchleife = null, letzt = performance.now(), t0 = performance.now();
   const schleife = () => {
     const jetzt = performance.now(), dt = Math.min(.05, (jetzt - letzt) / 1000); letzt = jetzt;
@@ -103,9 +183,17 @@
     unruhe.ziel = klemm(tempo / 36, -1.2, 1.2);
     tempo *= Math.exp(-dt * 4);
     feder(buehne, 90, dt); feder(auftakt, 60, dt, 1); feder(unruhe, 55, dt, .62);
-    feder(frontEin, 70, dt, .9); feder(bodenEin, 60, dt, .9);
     if (nachSchleife) nachSchleife(dt);
-    pulsZeichnen((jetzt - t0) / 1000, auftakt.p * auftakt.sch, false);
+    const t = (jetzt - t0) / 1000, s = auftakt.p * auftakt.sch, u = unruhe.p;
+    VL.forEach(v => {
+      if (v.name === "kopf") v.ein.p = (WK.aktiv ? 1 : aus3((jetzt - eckeStart) / 2600)) * (1 - sinus((s - AUF.ecke[0]) / (AUF.ecke[1] - AUF.ecke[0])));
+      else if (v.name === "warum") v.ein.p = sinus((s - AUF.seite[0]) / (AUF.seite[1] - AUF.seite[0]));
+      else { if (v.name === "ansatz") v.ein.ziel = Math.min(ansatzZiel.rein, 1 - ansatzZiel.raus);
+        if (v.karte && WK.zwinge === "angebot" && v === kartenV[0]) v.ein.ziel = 1;
+        feder(v.ein, v.karte ? 46 : 64, dt, .9); }
+      if (!v.sicht) return;
+      verlaufZeichnen(v, t, { ein: v.ein.p, u, a: tWerk, skala: v.name === "ansatz" ? lerp(.86, 1, klemm(buehne.p)) : 1 });
+    });
   };
   const woerter = el => {
     const teile = [];
@@ -148,22 +236,35 @@
       });
     }).catch(() => {});
   };
+  const randPunkt = (el, e) => { const r = el.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const d = [x * r.width, (1 - x) * r.width, y * r.height, (1 - y) * r.height], m = Math.min(...d);
+    if (m === d[0]) x = 0; else if (m === d[1]) x = 1; else if (m === d[2]) y = 0; else y = 1;
+    return { x: klemm(x), y: klemm(y) }; };
   const karten = () => {
-    const ks = [...document.querySelectorAll(".karte")];
-    ks.forEach(k => ["pointerenter", "pointerleave"].forEach(ev => k.addEventListener(ev, e => {
-      if (e.pointerType === "touch") return;
-      const r = k.getBoundingClientRect(); let x = e.clientX - r.left, y = e.clientY - r.top;
-      const d = [x, r.width - x, y, r.height - y], m = Math.min(...d);
-      if (m === d[0]) x = 0; else if (m === d[1]) x = r.width; else if (m === d[2]) y = 0; else y = r.height;
-      k.style.setProperty("--tv", ev === "pointerleave" ? "0s" : m === d[2] ? ".55s" : m === d[3] ? ".06s" : ".16s");
-      k.classList.add("springt");
-      k.style.setProperty("--mx", `${x.toFixed(0)}px`); k.style.setProperty("--my", `${y.toFixed(0)}px`);
-      void getComputedStyle(k, "::before").clipPath;
-      k.classList.remove("springt");
-      k.classList.toggle("voll", ev === "pointerenter"); })));
-    if (matchMedia("(hover: none)").matches) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("voll", e.isIntersecting)),
-      { rootMargin: "-38% 0px -38% 0px" }); ks.forEach(k => io2.observe(k)); }
+    const an = (v, auf) => { v.ein.ziel = auf ? 1 : 0; v.karte.classList.toggle("voll", auf);
+      if (!bewegt) { v.ein.p = v.ein.ziel; verlaufZeichnen(v, 0, { ein: v.ein.p, ruhig: true }); } };
+    kartenV.forEach(v => {
+      const k = v.karte;
+      k.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return;
+        if (v.ein.p < .02) { const q = randPunkt(k, e); v.ax = q.x; v.ay = q.y; verlaufBauen(v); }
+        an(v, true); });
+      k.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; an(v, false); });
+      k.addEventListener("focusin", () => { if (v.ein.p < .02) { v.ax = v.ay = null; verlaufBauen(v); } an(v, true); });
+      k.addEventListener("focusout", e => { if (!k.contains(e.relatedTarget)) an(v, false); });
+    });
+    if (matchMedia("(hover: none)").matches) { const io2 = new IntersectionObserver(es => es.forEach(e => {
+        const v = kartenV.find(q => q.karte === e.target); if (!v) return; v.ax = v.ay = null; verlaufBauen(v); an(v, e.isIntersecting); }),
+      { rootMargin: "-38% 0px -38% 0px" }); kartenV.forEach(v => io2.observe(v.karte)); }
   };
+  const kopfKnopf = () => document.querySelectorAll(".nav-kontakt").forEach(k => {
+    ["pointerenter", "pointerleave"].forEach(ev => k.addEventListener(ev, e => {
+      if (e.pointerType === "touch") return;
+      const q = randPunkt(k, e), r = k.getBoundingClientRect();
+      k.classList.add("springt"); k.style.setProperty("--mx", (q.x * r.width).toFixed(0) + "px"); k.style.setProperty("--my", (q.y * r.height).toFixed(0) + "px");
+      void k.offsetWidth; k.classList.remove("springt");
+      k.classList.toggle("voll", ev === "pointerenter"); }));
+  });
+  kopfKnopf();
   let nachWelt = () => {};
   const weltSetzen = (n, still) => {
     n = n === "2" ? "2" : "1";
@@ -173,7 +274,7 @@
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = n === "2" ? "#EBE2D2" : "#FFFFFF";
     zuegeNeu();
     try { const u = new URL(location.href); if (n === "2") u.searchParams.set("welt", "2"); else u.searchParams.delete("welt"); history.replaceState(null, "", u); } catch (e) {}
-    if (document.fonts) document.fonts.ready.then(() => { pulsMessen(); nachWelt(); }); else { pulsMessen(); nachWelt(); }
+    if (document.fonts) document.fonts.ready.then(() => { alleBauen(); nachWelt(); }); else { alleBauen(); nachWelt(); }
   };
   weltSetzen(H.getAttribute("data-welt"), true);
   document.querySelectorAll(".welten button").forEach(b => b.addEventListener("click", () => weltSetzen(b.dataset.welt)));
@@ -185,12 +286,12 @@
   menueKnopf.addEventListener("click", () => menue(!navR.classList.contains("offen")));
   navR.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => menue(false)));
   addEventListener("keydown", e => { if (e.key === "Escape" && navR.classList.contains("offen")) { menue(false); menueKnopf.focus(); } });
-  mqBreit.addEventListener("change", () => { menue(false); pulsMessen(); });
+  mqBreit.addEventListener("change", () => { menue(false); alleBauen(); if (!bewegt) stillZeichnen(); });
   if (!bewegt) {
-    const still = () => { pulsMessen(); pulsZeichnen(0, 9, true); };
+    const still = () => { alleBauen(); stillZeichnen(); };
     still(); document.fonts && document.fonts.ready.then(still); addEventListener("load", still);
     nachWelt = still;
-    karten(); zuegeStart(null);
+    karten(); zuegeStart(null); werkstatt(null);
     const belegt = () => navR.classList.toggle("belegt", scrollY > 30);
     addEventListener("scroll", belegt, { passive: true }); belegt();
     formular(); return;
@@ -219,7 +320,7 @@
     auftakt.raus = innerWidth - person.offsetLeft + 24;
     auftakt.top = auftaktEl.getBoundingClientRect().top + scrollY;
     auftakt.lauf = Math.max(1, auftaktEl.offsetHeight - innerHeight); auftakt.sch = auftakt.lauf / innerHeight;
-    pulsMessen();
+    alleBauen();
   };
   messen(); addEventListener("resize", messen); ScrollTrigger.addEventListener("refresh", messen);
   nachWelt = () => { ScrollTrigger.refresh(); messen(); };
@@ -252,8 +353,11 @@
       onComplete: () => { if (ziel === 0) return; const f = id === "#kontakt" ? document.getElementById("f-name") : ziel;
         if (!f.hasAttribute("tabindex") && !f.matches("input")) f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); } });
   });
-  gsap.fromTo(mqBreit.matches && innerWidth >= 1100 ? ".nav .wortmarke, .nav li" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
+  const breitNav = innerWidth >= 1100;
+  gsap.fromTo(breitNav ? ".nav .wortmarke, .nav li:not(.nav-kontakt-li)" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
     { y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: .07, delay: .15, clearProps: "transform" });
+  gsap.fromTo(breitNav ? ".nav-kontakt-li" : ".nav-kontakt-kopf", { x: 46, opacity: 0, scale: .86 },
+    { x: 0, opacity: 1, scale: 1, duration: 1.25, ease: "back.out(1.5)", delay: .62, clearProps: "transform" });
   const tl = gsap.timeline({ delay: .2, onStart: () => { eckeStart = performance.now() + 250; },
     onComplete: () => { heroAuf.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); geladen = true; } });
   tl.fromTo(".hero-person img", { opacity: 0, yPercent: 8 }, { opacity: 1, yPercent: 0, duration: 1.8, ease: "expo.out" }, 0)
@@ -261,10 +365,14 @@
     .fromTo(".hero-inhalt .hero-auf", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: .1 }, .85);
   gsap.set(".hero-titel .we", { y: 0, yPercent: 140 });
   if (scrollY > 40) { tl.progress(1); eckeStart = -1e9; }
+  const ansatzV = verlaufVon("ansatz"), kontaktV = verlaufVon("kontakt");
   ScrollTrigger.create({ trigger: ".ansatz", start: "top bottom", end: "top 15%",
-    onUpdate: s => { frontEin.ziel = s.progress; }, onRefresh: s => { frontEin.ziel = s.progress; } });
-  ScrollTrigger.create({ trigger: ".kontakt", start: "top bottom", end: "top 25%",
-    onUpdate: s => { bodenEin.ziel = s.progress; }, onRefresh: s => { bodenEin.ziel = s.progress; } });
+    onUpdate: s => { ansatzZiel.rein = s.progress; }, onRefresh: s => { ansatzZiel.rein = s.progress; } });
+  ScrollTrigger.create({ trigger: ".ansatz", start: "top top", end: "bottom bottom",
+    onUpdate: s => { ansatzZiel.raus = ansatzV && ansatzV.g && ansatzV.g.ny ? glatt(.86, .97, s.progress) : 0; },
+    onRefresh: s => { ansatzZiel.raus = ansatzV && ansatzV.g && ansatzV.g.ny ? glatt(.86, .97, s.progress) : 0; } });
+  if (kontaktV) ScrollTrigger.create({ trigger: ".kontakt", start: "top bottom", end: "top 25%",
+    onUpdate: s => { kontaktV.ein.ziel = s.progress; }, onRefresh: s => { kontaktV.ein.ziel = s.progress; } });
   document.querySelectorAll("[data-zeilen]").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 88%", once: true,
     onEnter: () => gsap.to(el.querySelectorAll(".zl > span"), { y: 0, duration: 1.3, ease: "expo.out", stagger: .11 }) }));
   ScrollTrigger.batch("[data-auf]", { start: "top 90%", once: true,
@@ -383,25 +491,74 @@
     const t = li.querySelector(".trenn"); if (t) { t.style.transitionDelay = Math.max(0, i * .34 - .14) + "s"; t.classList.add("an"); }
     gsap.to(li.querySelector(".logo-bild"), { yPercent: 0, duration: 1.6, ease: "expo.out", delay: .12 + i * .34 });
   }) });
-  const band = document.querySelector(".band"), spur = band.querySelector(".band-spur");
-  const orig = [...spur.children];
-  for (let n = 0; n < 3; n++) orig.forEach(f => { const k = f.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.setAttribute("inert", ""); spur.append(k); });
-  const periode = () => spur.children[orig.length].offsetLeft - orig[0].offsetLeft;
-  let halbe = periode(), versatz = 0, bandTempo = 0, bandHalt = false;
-  new ResizeObserver(() => { halbe = periode(); }).observe(spur);
-  band.addEventListener("pointerenter", () => { bandHalt = true; }); band.addEventListener("pointerleave", () => { bandHalt = false; });
-  band.addEventListener("focusin", () => { bandHalt = true; }); band.addEventListener("focusout", () => { bandHalt = false; });
-  gsap.ticker.add((t, dms) => { const dt = Math.min(.05, dms / 1000), ziel = bandHalt ? 0 : 34 + schub * 160;
-    bandTempo += (ziel - bandTempo) * (1 - Math.exp(-dt * (bandHalt ? 5 : 2.5))); versatz -= bandTempo * dt;
-    if (versatz <= -halbe) versatz += halbe; spur.style.transform = `translate3d(${versatz.toFixed(2)}px,0,0)`; });
+  const stEl = document.querySelector(".stimmen"), stSpur = stEl.querySelector(".stimmen-spur"), stJetzt = stEl.querySelector(".sz-jetzt");
+  const stFig = [...stSpur.querySelectorAll(".stimme")];
+  const st = { ziel: 0, p: 0, v: 0, halte: [0], sicht: false, neig: 0, i: -1 };
+  const stZeichnen = () => {
+    if (!mqBreit.matches) { if (stSpur._t) { stSpur.style.transform = ""; stSpur._t = ""; } return; }
+    const N = st.halte.length - 1; if (N < 1) return;
+    const t = klemm((st.p - .08) / .84) * N, i = Math.min(N - 1, Math.floor(t)), f = sinus(klemm((t - i - .14) / .72));
+    const x = lerp(st.halte[i], st.halte[i + 1], f);
+    setze(stSpur, `translate3d(${x.toFixed(1)}px,0,0) skewX(${st.neig.toFixed(2)}deg)`);
+    const nah = klemm(Math.round(t), 0, N); if (nah !== st.i) { st.i = nah; stJetzt.textContent = String(nah + 1).padStart(2, "0"); }
+  };
+  const stMessen = () => { stEl.style.setProperty("--innen", H.clientWidth + "px"); st.halte = stFig.map(f => -f.offsetLeft); stZeichnen(); };
+  ScrollTrigger.create({ trigger: stEl, start: "top top", end: "bottom bottom", onUpdate: s => { st.ziel = s.progress; }, onRefresh: s => { st.ziel = s.progress; } });
+  ScrollTrigger.create({ trigger: stEl, start: "top bottom", end: "bottom top", onToggle: s => { st.sicht = s.isActive; } });
+  gsap.ticker.add((t, dms) => {
+    const dt = Math.min(.05, dms / 1000); feder(st, 90, dt);
+    const nz = -klemm(tempo / 40, -1, 1) * 6; st.neig += (nz - st.neig) * (1 - Math.exp(-dt * 6)); if (Math.abs(st.neig) < .005) st.neig = 0;
+    if (st.sicht) stZeichnen();
+  });
+  stMessen(); addEventListener("resize", stMessen); ScrollTrigger.addEventListener("refresh", stMessen); mqBreit.addEventListener("change", stMessen);
   if (fein) document.querySelectorAll(".magnet").forEach(el => {
     const qx = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" }), qy = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
     el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .3); qy((e.clientY - r.top - r.height / 2) * .35); });
     el.addEventListener("pointerleave", () => { gsap.to(el, { x: 0, y: 0, duration: 1.1, ease: "elastic.out(1, .4)", overwrite: true }); });
   });
+  werkstatt(lenis);
   formular();
   document.fonts && document.fonts.ready.then(() => { ScrollTrigger.refresh(); messen(); });
   addEventListener("load", () => { ScrollTrigger.refresh(); messen(); });
+  function werkstatt(len) {
+    if (!lokal || !/[?&]werkstatt\b/.test(location.search) || window.parent === window) return;
+    WK.aktiv = true;
+    const haupt = n => n === "angebot" ? kartenV[0] : verlaufVon(n);
+    const nachBau = n => { VL.filter(v => v.name === n).forEach(v => { v.cfg = CFG[n]; verlaufBauen(v); }); if (!bewegt) stillZeichnen(); };
+    const oben = el => el.getBoundingClientRect().top + scrollY;
+    const zielY = n => {
+      if (n === "kopf") return 0;
+      if (n === "warum") return bewegt ? auftakt.top + auftakt.lauf * AUF.anker / auftakt.sch : oben(document.querySelector(".warum"));
+      if (n === "ansatz") { const el = document.querySelector(".ansatz"); return bewegt ? oben(el) + (el.offsetHeight - innerHeight) * .5 : oben(el); }
+      if (n === "angebot") return oben(document.querySelector(".karte")) - Math.max(80, innerHeight * .12);
+      const el = document.querySelector(".kontakt"); return oben(el) + el.offsetHeight - innerHeight;
+    };
+    const schrift = v => { const sek = v.karte || v.c.closest("section"); if (!sek) return [];
+      return [...sek.querySelectorAll("h1,h2,h3,p,label,blockquote,figcaption,.knopf,input,textarea")].filter(el => {
+        const cs = getComputedStyle(el); return cs.visibility !== "hidden" && +cs.opacity > .05 && el.getClientRects().length && !el.closest("[aria-hidden=true]"); })
+        .flatMap(el => { if (/input|textarea/i.test(el.tagName)) return [el.getBoundingClientRect()];
+          const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()]; })
+        .filter(r => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight); };
+    const API = {
+      namen: NAMEN, standard: klon(STANDARD), bewegt,
+      gemerkt: () => cfgBereit,
+      werte: n => klon(CFG[n]),
+      setze: (n, w) => { CFG[n] = mischen(STANDARD[n], w); nachBau(n); },
+      format: fmt,
+      atemFest: a => { tWerk = a; if (!bewegt) stillZeichnen(); },
+      zwinge: n => { WK.zwinge = n; const k = kartenV[0]; if (!k) return;
+        if (n === "angebot") { k.ax = k.ay = null; verlaufBauen(k); k.karte.classList.add("voll"); if (!bewegt) { k.ein.p = 1; stillZeichnen(); } }
+        else { k.ein.ziel = 0; k.karte.classList.remove("voll"); if (!bewegt) { k.ein.p = 0; stillZeichnen(); } } },
+      gehe: n => { const y = Math.max(0, zielY(n)); if (len) len.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); API.zwinge(n); },
+      geometrie: n => { const v = haupt(n); if (!v || !v.g) return null; const r = v.c.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height, g: { ...v.g }, grenze: v.grenze, fmt: fmt() }; },
+      pruefe: n => { const v = haupt(n); if (!v || !v.g) return null; const cr = v.c.getBoundingClientRect(), posen = aeusserste(v); let max = 0;
+        schrift(v).forEach(r => { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const x = r.left - cr.left + r.width * i / 4, y = r.top - cr.top + r.height * j / 2;
+          posen.forEach(p => { max = Math.max(max, deckkraftBei(v, p, x, y)); }); } });
+        return { grenze: v.grenze, text: max }; }
+    };
+    window.PulsWerkstatt = API;
+  }
   function formular() {
     const f = document.getElementById("formular"); if (!f) return;
     const name = f.querySelector("#f-name"), mail = f.querySelector("#f-email"), danke = f.querySelector(".danke");

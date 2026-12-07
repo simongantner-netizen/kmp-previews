@@ -36,8 +36,8 @@
                   neigung: .3, amplitude: .62, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 },
     zahlen:     { n: 21, staerke: 1, deckkraft: .7, x: .15, y: .54, b: 1.5, h: 1.06, xs: .5, ys: .5, bs: 1.6, hs: 1.05,
                   neigung: .3, amplitude: 1.96, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 },
-    warum:      { n: 19, staerke: 1, deckkraft: .8, x: .5, y: .5, b: 1, h: .98, xs: .5, ys: .5, bs: 1, hs: .98,
-                  neigung: .03, amplitude: .8, wellenlaenge: 1.2, bewegung: .1, tempo: .5, maus: 0 },
+    warum:      { n: 18, staerke: 1, deckkraft: .8, x: .5, y: .5, b: 1, h: .98, xs: .5, ys: .5, bs: 1, hs: .98,
+                  neigung: 0, amplitude: .8, wellenlaenge: 1.2, bewegung: .1, tempo: .5, maus: 0 },
     kontakt:    { n: 21, staerke: 1, deckkraft: .7, x: .74, y: 1, b: 1, h: .95, xs: .71, ys: 1, bs: 1, hs: .95,
                   neigung: .3, amplitude: .66, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 }
   };
@@ -53,7 +53,7 @@
   let tempo = 0, schub = 0;
   const buehne = { ziel: 0, p: 0, v: 0 };
   const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, luecke: 160, breite: 900, raus: 900, pe: 0 };
-  const AUF = { offen: [.7, 1.8], ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, feld: [.3, 1.05], koralle: [.46, 1.3] };
+  const AUF = { offen: [.7, 1.8], ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, feld: [.3, 1.05], koralle: [.46, 1.3], luecke: [.72, 1.38] };
   const DICKE = .062, DICKE_MIN = 1.3, DICKE_MAX = 3.6;
   const felder = [...document.querySelectorAll("canvas[data-feld]")].map((c, i) => {
     const art = c.dataset.feld, bereich = c.dataset.bereich;
@@ -169,6 +169,39 @@
     }
     x.globalAlpha = 1;
   };
+  const WARUM = { innen: .55, phase: .2, gerade: .07 + .03, wander: .04, stau: .45 };
+  const linienWarum = (F, o, t) => {
+    const { x, d, w } = F, k = K(F), n = Math.max(2, Math.round(k.n)), schritt = Math.max(3, 4 * d), M = o.M;
+    const J = (n - 1) / 2, abstand = o.spread * o.bh / Math.max(1, n - 1), aussen = Math.max(1e-3, J * abstand);
+    const f = 1 / Math.max(.2, k.wellenlaenge), wa = klemm(.1 + k.bewegung, 0, .6), ampE = k.amplitude * o.bh;
+    const taper = j => WARUM.innen + (1 - WARUM.innen) * j / Math.max(.5, J);
+    const lw = klemm(abstand * DICKE, DICKE_MIN * d, DICKE_MAX * d) * k.staerke;
+    const R = M.hb + Math.max(80 * d, w * .12) + 1.2 * Math.max(0, F.h - w), bump = dx => { const r = dx / R, r2 = r * r; return 1 / (1 + r2 * r2 * r2); }, be = bump(M.hb);
+    const j0 = J - Math.floor(J), fall = j => 1 - WARUM.stau * j * abstand / aussen;
+    const ausschlag = ampE * 1.25 * taper(j0) * (WARUM.gerade + wa * WARUM.wander);
+    const G0 = Math.max(0, M.hh + M.rand + lw / 2 + ausschlag - j0 * abstand) / (be * fall(j0));
+    const wl = Math.min(o.bh, w * .75), xa = -2 * schritt, nS = Math.ceil((w + 4 * schritt) / schritt) + 1;
+    if (!F.pts || F.pts.length < nS * 2) F.pts = new Float64Array(nS * 2 + 128);
+    const pts = F.pts;
+    x.globalCompositeOperation = "source-over"; x.lineCap = x.lineJoin = "round"; x.lineWidth = lw; x.strokeStyle = "#FFFFFF";
+    for (let i = 0; i < n; i++) {
+      const c = i - J, sg = c < 0 ? -1 : 1, j = Math.abs(c), basis = j * abstand, fj = fall(j), tp = taper(j);
+      const alpha = F.zeigen * (1 - .3 * glatt(.6, 1, j / Math.max(.5, J))); if (alpha < .005) continue;
+      x.globalAlpha = alpha; x.beginPath();
+      for (let m = 0; m < nS; m++) {
+        const px = xa + m * schritt, dx = px - M.cx, u = dx / wl;
+        const gerade = .07 * Math.cos(3.4 * f * u) * Math.cos(.5 * t + WARUM.phase * j) + .03 * Math.cos(6.3 * f * u) * Math.sin(.37 * t - .25 * j + 1.1);
+        const wander = WARUM.wander * Math.sin(4.6 * f * u + .3 * t + .35 * j);
+        pts[2 * m] = px;
+        pts[2 * m + 1] = M.cy + sg * (basis + o.offen * G0 * bump(dx) * fj) + o.amp * ampE * tp * (sg * gerade + wa * wander) + o.neig * dx;
+      }
+      x.moveTo(pts[0], pts[1]);
+      for (let m = 1; m < nS - 1; m++) x.quadraticCurveTo(pts[2 * m], pts[2 * m + 1], (pts[2 * m] + pts[2 * m + 2]) / 2, (pts[2 * m + 1] + pts[2 * m + 3]) / 2);
+      x.lineTo(pts[2 * nS - 2], pts[2 * nS - 1]);
+      x.stroke();
+    }
+    x.globalAlpha = 1;
+  };
   const maskieren = (F, mk) => { const x = F.x; x.globalCompositeOperation = "destination-in"; x.imageSmoothingEnabled = true;
     x.drawImage(mk, 0, 0, F.w, F.h); x.globalCompositeOperation = "source-over"; };
   const kopfSchutz = (F, k, verschub) => {
@@ -213,12 +246,16 @@
     heroMass.text = { x0: tx, y0: ty, x1: tx + breite, y1: ty + heroUnter.offsetHeight };
     felder.forEach(F => { F.gemalt = false; }); };
   const warumFeld = document.querySelector('canvas[data-feld="warum"]'), haltungEl = document.querySelector(".haltung");
-  const warumMass = { ok: false, cx: 0, cy: 0, G: 0, r: 0 };
+  const warumMass = { ok: false, cx: 0, cy: 0, hb: 0, hh: 0, rand: 0 };
   const warumMessen = () => { if (!warumFeld || !warumFeld.offsetHeight) return;
-    const c = warumFeld.getBoundingClientRect(), r = haltungEl.getBoundingClientRect(), u = document.querySelector(".warum-ueber").getBoundingClientRect();
-    const oben = Math.min(r.top, u.top);
-    warumMass.cx = r.left + r.width / 2 - c.left; warumMass.cy = (oben + r.bottom) / 2 - c.top;
-    warumMass.G = (r.bottom - oben) / 2 + 24 + c.height * .05; warumMass.r = r.width / 2 + c.width * .1; warumMass.ok = true;
+    const c = warumFeld.getBoundingClientRect(), u = document.querySelector(".warum-ueber").getBoundingClientRect();
+    let ks = [...haltungEl.querySelectorAll(".wm")].map(e => e.getBoundingClientRect());
+    if (!ks.length) { const rg = document.createRange(); rg.selectNodeContents(haltungEl); ks = [...rg.getClientRects()]; }
+    ks = ks.filter(q => q.width > 1); if (!ks.length) return;
+    const l = Math.min(u.left, ...ks.map(q => q.left)), r = Math.max(u.right, ...ks.map(q => q.right));
+    const o = Math.min(u.top, ...ks.map(q => q.top)), un = Math.max(...ks.map(q => q.bottom));
+    warumMass.cx = (l + r) / 2 - c.left; warumMass.cy = (o + un) / 2 - c.top; warumMass.hb = (r - l) / 2; warumMass.hh = (un - o) / 2;
+    warumMass.rand = Math.max(22, c.height * .03); warumMass.ok = true;
     felder.forEach(F => { if (F.art === "warum") F.gemalt = false; }); };
   addEventListener("resize", warumMessen); addEventListener("load", warumMessen); document.fonts && document.fonts.ready.then(warumMessen);
   heroMessen(); addEventListener("resize", heroMessen); addEventListener("load", heroMessen); document.fonts && document.fonts.ready.then(heroMessen);
@@ -239,11 +276,9 @@
       linien(F, { ...b, spread: 1.3, neig: k.neigung, amp: 1 + .35 * schub, extra: .3 * schub, farbe: v => enden(F.weiss ? WEISS : F.hell ? HELL : BLAU, v) }, t);
       maskieren(F, wolke(F, b));
     } else if (F.art === "warum") {
-      const s = bewegt ? auftakt.p * auftakt.sch : 9, o = sinus((s - .8) / .9), M = warumMass, d = F.d;
-      const cy = M.ok ? M.cy * d : h / 2, mitte = M.ok ? M.cx * d : w / 2;
-      const luecke = o > 0 && M.ok ? { G: M.G * d * o, mitte, r: M.r * d } : null;
-      linien(F, { cx: w / 2, cy, bw: w, bh: h * B.h, spread: 1.06, neig: k.neigung, amp: 1 + .25 * schub, extra: .1 * schub,
-        farbe: v => enden(WEISS, v), luecke, kante: true }, t);
+      const s = bewegt ? auftakt.p * auftakt.sch : 9, o = sinus((s - AUF.luecke[0]) / (AUF.luecke[1] - AUF.luecke[0])), M = warumMass, d = F.d;
+      const Md = M.ok ? { cx: M.cx * d, cy: M.cy * d, hb: M.hb * d, hh: M.hh * d, rand: M.rand * d } : { cx: w / 2, cy: h / 2, hb: w * .4, hh: h * .2, rand: 22 * d };
+      linienWarum(F, { bh: h * B.h, spread: 1.06, neig: k.neigung, amp: 1 + .25 * schub, offen: o, M: Md }, t);
     } else if (F.art === "buehne") {
       const st = bewegt ? buehne.p : .22, z = buehnenZustand(st), m = Math.min(w, h * 1.08), cx = w * (B.x - .04 * st), cy = h * B.y;
       linien(F, { cx, cy, bw: m * 1.5 * B.b, bh: m * B.h, spread: z.spread, neig: k.neigung, amp: z.amp * (1 + .35 * schub), extra: z.extra + .3 * schub, farbe: z.farbe }, t);
@@ -358,6 +393,13 @@
     if (matchMedia("(hover: none)").matches) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("voll", e.isIntersecting)),
       { rootMargin: "-38% 0px -38% 0px" }); ks.forEach(k => io2.observe(k)); }
   };
+  const knoepfe = () => document.querySelectorAll(".knopf.koralle, .knopf.weiss").forEach(k => ["pointerenter", "pointerleave"].forEach(ev =>
+    k.addEventListener(ev, e => { if (e.pointerType === "touch") return;
+      const r = k.getBoundingClientRect();
+      k.classList.add("springt");
+      k.style.setProperty("--mx", `${klemm(e.clientX - r.left, 0, r.width).toFixed(0)}px`); k.style.setProperty("--my", `${klemm(e.clientY - r.top, 0, r.height).toFixed(0)}px`);
+      void getComputedStyle(k, "::before").clipPath; k.classList.remove("springt"); k.classList.toggle("gefuellt", ev === "pointerenter"); })));
+  knoepfe();
   let nachWelt = () => {};
   const weltSetzen = (n, still) => {
     n = n === "2" ? "2" : "1";
@@ -487,8 +529,17 @@
       onComplete: () => { if (ziel === 0) return; const f = id === "#kontakt" ? document.getElementById("f-name") : ziel;
         if (!f.hasAttribute("tabindex") && !f.matches("input")) f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); } });
   });
-  gsap.fromTo(mqBreit.matches && innerWidth >= 1100 ? ".nav .wortmarke, .nav li" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
+  const navBreit = mqBreit.matches && innerWidth >= 1100;
+  gsap.fromTo(navBreit ? ".nav .wortmarke, .nav li:not(.nav-kontakt-li)" : ".nav .wortmarke, .menue-knopf", { y: -18, opacity: 0 },
     { y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: .07, delay: .15, clearProps: "transform" });
+  const kk = document.querySelector(".kopf-kontakt");
+  const nk = navBreit ? document.querySelector(".nav-kontakt-li") : kk && getComputedStyle(kk).display !== "none" ? kk : null;
+  if (nk) {
+    const nkPfeil = nk.querySelector("svg");
+    gsap.timeline({ delay: .62 })
+      .fromTo(nk, { x: 34, opacity: 0, scale: .9 }, { x: 0, opacity: 1, scale: 1, duration: 1.25, ease: "back.out(1.6)", clearProps: "transform" })
+      .fromTo(nkPfeil, { x: -6 }, { x: 0, duration: 1.1, ease: "elastic.out(1, .45)", clearProps: "transform" }, .35);
+  }
   const tl = gsap.timeline({ delay: .2, onComplete: () => { heroAuf.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); geladen = true; } });
   tl.fromTo(".hero-person img", { opacity: 0, yPercent: 8 }, { opacity: 1, yPercent: 0, duration: 1.8, ease: "expo.out" }, 0)
     .to(".hero-titel .we", { y: 0, yPercent: 0, duration: 1.4, ease: "expo.out", stagger: .07 }, .25)
@@ -619,17 +670,22 @@
     const t = li.querySelector(".trenn"); if (t) { t.style.transitionDelay = Math.max(0, i * .34 - .14) + "s"; t.classList.add("an"); }
     gsap.to(li.querySelector(".logo-bild"), { yPercent: 0, duration: 1.6, ease: "expo.out", delay: .12 + i * .34 });
   }) });
-  const band = document.querySelector(".band"), spur = band.querySelector(".band-spur");
-  const orig = [...spur.children];
-  for (let n = 0; n < 3; n++) orig.forEach(f => { const k = f.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.setAttribute("inert", ""); spur.append(k); });
-  const periode = () => spur.children[orig.length].offsetLeft - orig[0].offsetLeft;
-  let halbe = periode(), versatz = 0, bandTempo = 0, bandHalt = false;
-  new ResizeObserver(() => { halbe = periode(); }).observe(spur);
-  band.addEventListener("pointerenter", () => { bandHalt = true; }); band.addEventListener("pointerleave", () => { bandHalt = false; });
-  band.addEventListener("focusin", () => { bandHalt = true; }); band.addEventListener("focusout", () => { bandHalt = false; });
-  gsap.ticker.add((t, dms) => { const dt = Math.min(.05, dms / 1000), ziel = bandHalt ? 0 : 34 + schub * 160;
-    bandTempo += (ziel - bandTempo) * (1 - Math.exp(-dt * (bandHalt ? 5 : 2.5))); versatz -= bandTempo * dt;
-    if (versatz <= -halbe) versatz += halbe; spur.style.transform = `translate3d(${versatz.toFixed(2)}px,0,0)`; });
+  const stimmenEl = document.querySelector(".stimmen"), stSpur = stimmenEl.querySelector(".stimmen-spur"), stBahn = stimmenEl.querySelector(".stimmen-bahn");
+  const stN = stSpur.children.length, st = { ziel: 0, p: 0, v: 0, weg: 0, neig: 0, sicht: false, an: false };
+  const stMessen = () => { st.an = mqBreit.matches; st.weg = st.an ? Math.max(0, stSpur.scrollWidth - stBahn.clientWidth) : 0;
+    if (!st.an) { stSpur.style.transform = ""; stSpur._t = ""; } };
+  ScrollTrigger.create({ trigger: stimmenEl, start: "top top", end: "bottom bottom",
+    onUpdate: s2 => { st.ziel = s2.progress; }, onRefresh: s2 => { st.ziel = s2.progress; stMessen(); } });
+  ScrollTrigger.create({ trigger: stimmenEl, start: "top bottom", end: "bottom top", onToggle: s2 => { st.sicht = s2.isActive; } });
+  gsap.ticker.add((t, dms) => {
+    if (!st.an) return;
+    const dt = Math.min(.05, dms / 1000); feder(st, 90, dt);
+    const nz = -klemm(tempo / 40, -1, 1) * 4; st.neig += (nz - st.neig) * (1 - Math.exp(-dt * 6)); if (Math.abs(st.neig) < .005) st.neig = 0;
+    if (!st.sicht) return;
+    const N = stN - 1, q = klemm((st.p - .05) / .9) * N, i = Math.min(N - 1, Math.floor(q)), x = (i + glatt(0, .62, q - i)) / N * st.weg;
+    setze(stSpur, `translate3d(${(-x).toFixed(1)}px,0,0) skewX(${st.neig.toFixed(2)}deg)`);
+  });
+  stMessen(); addEventListener("resize", stMessen); mqBreit.addEventListener("change", stMessen);
   if (fein) document.querySelectorAll(".magnet").forEach(el => {
     const qx = gsap.quickTo(el, "x", { duration: .6, ease: "power3.out" }), qy = gsap.quickTo(el, "y", { duration: .6, ease: "power3.out" });
     el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .3); qy((e.clientY - r.top - r.height / 2) * .35); });

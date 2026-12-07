@@ -11,6 +11,7 @@
   --tuerkis: #14C4E4;
   --koralle: #E9573F;
   --koralle-hell: #F06A53;
+  --koralle-tief: #C8432D;   
   --kurve-aus: cubic-bezier(.22, 1, .36, 1);
   --grund: var(--weiss);
   --flaeche: var(--eisweiss);
@@ -26,14 +27,14 @@
   --cta: var(--koralle);
   --cta-hover: var(--koralle-hell);
   --cta-schrift: #FFFFFF;
-  --familie: "Geist", ui-sans-serif, sans-serif;
-  --gw-wort: 500;      
+  --familie: "Instrument Sans", ui-sans-serif, sans-serif;
+  --gw-wort: 600;      
   --gw-held: 600;      
   --gw-titel: 450;     
   --gw-text: 400;
   --gw-stark: 500;
-  --ls-held: -.045em;
-  --ls-titel: -.03em;
+  --ls-held: -.04em;
+  --ls-titel: -.025em;
   --g-held: clamp(42px, min(11.4vw, 7vh), 140px);
   --g-haltung: clamp(36px, min(9.6vw, 6.6vh), 120px);
   --g-1: clamp(34px, min(8.4vw, 6vh), 68px);
@@ -122,12 +123,22 @@ html.bewegt .trenn.an, html.bewegt .an > .trenn { transform: none; }
 .knopf svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   transition: transform .5s var(--kurve-aus); }
 .knopf:hover svg { transform: translateX(4px); }
-.knopf.koralle { padding: 17px 24px 17px 28px; background: var(--cta); color: var(--cta-schrift);
-  box-shadow: 0 12px 30px -14px rgba(233, 87, 63, .6); transition: background-color .3s, box-shadow .4s var(--kurve-aus); }
-.knopf.koralle:hover { background: var(--cta-hover); box-shadow: 0 18px 40px -16px rgba(233, 87, 63, .7); }
-.knopf.weiss { padding: 17px 24px 17px 28px; background: #FFFFFF; color: var(--koralle); font-size: 17px;
+.knopf.koralle { padding: 17px 24px 17px 28px; background: var(--cta); color: var(--cta-schrift); --fuell: var(--koralle-tief);
+  box-shadow: 0 12px 30px -14px rgba(233, 87, 63, .6); transition: box-shadow .4s var(--kurve-aus), background-color .45s var(--kurve-aus), color .45s var(--kurve-aus); }
+.knopf.koralle:hover { box-shadow: 0 18px 40px -16px rgba(233, 87, 63, .7); }
+.knopf.weiss { padding: 17px 24px 17px 28px; background: #FFFFFF; color: var(--koralle); font-size: 17px; --fuell: #FDE6E0;
   box-shadow: 0 14px 34px -16px rgba(110, 24, 10, .55); transition: box-shadow .4s var(--kurve-aus), color .3s; }
 .knopf.weiss:hover { color: #C8402A; box-shadow: 0 20px 44px -18px rgba(110, 24, 10, .7); }
+.knopf.koralle, .knopf.weiss { isolation: isolate; overflow: hidden; }
+.knopf.koralle::before, .knopf.weiss::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fuell);
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%)); transition: clip-path .9s cubic-bezier(.55, .08, .22, 1); pointer-events: none; }
+.knopf.gefuellt::before, .knopf.koralle:focus-visible::before, .knopf.weiss:focus-visible::before,
+html:not(.js) .knopf.koralle:hover::before, html:not(.js) .knopf.weiss:hover::before { clip-path: circle(150% at var(--mx, 50%) var(--my, 50%)); }
+.knopf.springt::before { transition: none; }
+.knopf > span { transition: transform .5s var(--kurve-aus); }
+.knopf.koralle:hover > span, .knopf.weiss:hover > span { transform: translateX(-2px); }
+.knopf.klein { font-size: 15px; padding: 13px 18px 13px 22px; gap: 10px; }
+.knopf.klein svg { width: 15px; height: 15px; }
 .knopf.gross { font-size: clamp(16px, 1.2vw, 20px); padding: 19px 26px 19px 30px; gap: 14px; }
 .knopf.gross svg { width: 18px; height: 18px; }
 .knopf.linie { padding: 0 0 6px; color: var(--schrift); font-weight: var(--gw-stark); border-radius: 0; box-shadow: inset 0 -2px 0 rgba(var(--schrift-rgb), .3); }
@@ -148,9 +159,14 @@ html.bewegt .trenn.an, html.bewegt .an > .trenn { transform: none; }
   background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--kurve-aus); }
 .nav ul a:hover { color: var(--schrift); }
 .nav ul a:hover::after { transform: scaleX(1); transform-origin: left; }
-.nav .nav-kontakt { color: var(--schrift); padding: 10px 20px; border-radius: 999px; box-shadow: inset 0 0 0 2px rgba(var(--schrift-rgb), .24);
-  transition: box-shadow .3s, background-color .3s; }
-.nav .nav-kontakt:hover { box-shadow: inset 0 0 0 2px rgba(var(--schrift-rgb), .6); }
+.nav ul a.nav-kontakt, .nav ul a.nav-kontakt:hover, .nav a.kopf-kontakt { display: inline-flex; color: #FFFFFF; padding: 11px 18px 11px 22px; gap: 10px; font-size: 15px; }
+.nav a.nav-kontakt svg { width: 14px; height: 14px; }
+.nav a.kopf-kontakt { display: none; position: relative; z-index: 2; margin: 0 -12px 0 auto; }
+@media (min-width: 561px) and (max-width: 1099px) {
+  .nav a.kopf-kontakt { display: inline-flex; }
+  .nav .nav-kontakt-li { display: none; }
+  .nav.offen a.kopf-kontakt { visibility: hidden; }
+}
 .menue-knopf { display: none; align-items: center; gap: 12px; background: none; border: 0; padding: 10px 0 10px 12px; cursor: pointer;
   font-size: 15px; font-weight: var(--gw-stark); position: relative; z-index: 2; min-height: 44px; }
 .menue-striche { position: relative; width: 22px; height: 12px; }
@@ -248,14 +264,13 @@ html:not(.bewegt) .pfeiler { margin-top: 48px; }
 .karte-titel { font-size: clamp(26px, 7.4vw, 40px); font-weight: var(--gw-held); letter-spacing: -.025em; line-height: 1.06; }
 .karte-zeile { margin-top: 12px; margin-bottom: auto; padding-bottom: clamp(26px, 3vw, 40px); font-size: var(--g-lead); line-height: 1.4;
   color: var(--schrift-2); max-width: 17em; text-wrap: pretty; }
-.karte-titel, .karte-zeile, .karte .knopf { transition: color .45s var(--kurve-aus) var(--tv, .12s); }
-.karte .knopf.linie { transition: color .45s var(--kurve-aus) var(--tv, .12s), box-shadow .45s var(--kurve-aus) var(--tv, .12s); }
-.karte .knopf.linie::after { transition: transform .6s var(--kurve-aus), background-color .45s var(--kurve-aus) var(--tv, .12s); }
+.karte-titel, .karte-zeile { transition: color .45s var(--kurve-aus) var(--tv, .12s); }
+.karte .knopf.koralle { transition: box-shadow .45s var(--kurve-aus), background-color .45s var(--kurve-aus) var(--tv, .12s), color .45s var(--kurve-aus) var(--tv, .12s); }
 .karte.voll::before, .karte:focus-within::before { clip-path: circle(150% at var(--mx) var(--my)); }
-.karte.voll .karte-titel, .karte.voll .karte-zeile, .karte.voll .knopf,
-.karte:focus-within .karte-titel, .karte:focus-within .karte-zeile, .karte:focus-within .knopf { color: #FFFFFF; }
-.karte.voll .knopf.linie, .karte:focus-within .knopf.linie { box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .55); }
-.karte.voll .knopf.linie::after, .karte:focus-within .knopf.linie::after { background: #FFFFFF; transform: scaleX(1); transform-origin: left; }
+.karte.voll .karte-titel, .karte.voll .karte-zeile,
+.karte:focus-within .karte-titel, .karte:focus-within .karte-zeile { color: #FFFFFF; }
+.karte.voll .knopf.koralle, .karte:focus-within .knopf.koralle { background: #FFFFFF; color: var(--koralle); --fuell: #FDE6E0;
+  box-shadow: 0 14px 30px -16px rgba(110, 24, 10, .55); }
 .karte .knopf:focus-visible { outline-color: #FFFFFF; }
 .karte.springt::before { transition: none; }
 @media (min-width: 700px) and (max-width: 1099px) {
@@ -273,7 +288,8 @@ html:not(.bewegt) .pfeiler { margin-top: 48px; }
 .ueber-lauf { font-size: var(--g-unter); line-height: 1.45; color: var(--schrift); max-width: 21em; text-wrap: pretty; }
 .unterschrift { margin: 0; }
 .unterschrift canvas { display: block; width: 100%; height: auto; }
-.ueber-zug { width: min(220px, 60vw); margin: clamp(24px, 4vh, 40px) 0 0 -6px; }
+.ueber-gruss { margin-top: clamp(18px, 2.6vh, 28px); font-size: var(--g-unter); line-height: 1.45; color: var(--schrift); }
+.ueber-zug { width: 140px; margin: clamp(10px, 1.6vh, 18px) 0 0 -4px; opacity: .7; }
 @media (min-width: 900px) {
   .ueber-raster { grid-template-columns: 7fr 5fr; gap: 5vw; }
   .ueber-titel { font-size: clamp(64px, min(7.4vw, 15vh), 168px); }
@@ -338,17 +354,27 @@ html.bewegt .zeit-linie { display: none; }
   html.bewegt .st-rolle { margin-top: 52px; }
   html.bewegt .st-text { max-width: min(27em, 32vw); }
 }
-.stimmen { padding-block: var(--abschnitt); background: var(--flaeche); overflow: clip; }
-.stimmen-kopf { margin-bottom: clamp(48px, 6vw, 104px); }
-.band { position: relative; }
-.band-spur { display: flex; width: max-content; will-change: transform; }
-.stimme { width: clamp(290px, 31vw, 540px); flex: none; padding: 6px 4.2vw 6px 30px; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
-.stimme::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 6px; width: 2px; background: rgba(var(--schrift-rgb), .32); }
-.stimme blockquote { font-size: var(--g-lead); line-height: 1.5; letter-spacing: -.005em; }
-.stimme figcaption { font-size: 14px; color: var(--schrift-3); letter-spacing: .02em; }
-html:not(.bewegt) .band-spur { width: min(100% - 2 * var(--rand), var(--breite)); margin-inline: auto; flex-wrap: wrap; row-gap: 56px; }
-html:not(.bewegt) .stimme { width: 100%; }
-@media (min-width: 900px) { html:not(.bewegt) .stimme { width: 33.333%; } }
+.stimmen { position: relative; padding-block: var(--abschnitt); background: var(--flaeche); overflow: clip; }
+.stimmen-kopf { margin-bottom: clamp(40px, 6vw, 88px); }
+.stimmen-bahn { position: relative; }
+.stimmen-spur { display: grid; gap: clamp(56px, 8vh, 88px); width: min(100% - 2 * var(--rand), var(--breite)); margin-inline: auto; }
+.stimme { margin: 0; display: grid; gap: clamp(18px, 2.6vh, 28px); align-content: start; }
+.stimme-nr { font-size: 13px; font-weight: var(--gw-stark); letter-spacing: .12em; color: var(--schrift-3); font-variant-numeric: tabular-nums; }
+.stimme-nr span { color: var(--schrift); }
+.stimme blockquote { font-size: var(--g-2); font-weight: var(--gw-stark); line-height: 1.22; letter-spacing: -.018em; max-width: 21em; text-wrap: pretty; }
+.stimme .anf { color: var(--koralle); }
+.stimme figcaption { font-size: 15px; color: var(--schrift-3); letter-spacing: .02em; }
+@media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
+  html.bewegt .stimmen { height: 290vh; padding: 0; }   
+  html.bewegt .stimmen-klebt { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: grid; grid-template-rows: auto 1fr;
+    padding: calc(var(--nav-hoehe) + 4vh) 0 8vh; }
+  html.bewegt .stimmen-kopf { margin-bottom: 0; }
+  html.bewegt .stimmen-bahn { overflow-x: clip; display: grid; align-items: center; }
+  html.bewegt .stimmen-spur { display: flex; gap: 0; width: 300%; margin: 0; will-change: transform; }
+  html.bewegt .stimme { flex: 0 0 calc(100% / 3); padding-inline: max(var(--rand), (100% / 3 - var(--breite)) / 2); }
+  html.bewegt .stimme blockquote { font-size: clamp(34px, min(3.5vw, 6.4vh), 64px); line-height: 1.16; letter-spacing: -.025em; max-width: 19em; }
+  html.bewegt .stimme figcaption { font-size: 17px; }
+}
 .koralle-flaeche { --grund: var(--koralle); --flaeche: var(--koralle); --schrift: #FFFFFF; --schrift-rgb: 255, 255, 255;
   --schrift-2: rgba(255, 255, 255, .96); --schrift-3: rgba(255, 255, 255, .9); --haarlinie: rgba(255, 255, 255, .4); --fokus: #FFFFFF;
   background: var(--koralle); color: #FFFFFF; }
@@ -358,12 +384,17 @@ html:not(.bewegt) .stimme { width: 100%; }
 .kontakt-feld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kontakt-raster { display: grid; gap: clamp(40px, 6vh, 64px); z-index: var(--ebene-inhalt); align-items: start; }
 .kontakt-titel { font-size: clamp(44px, min(12vw, 7.6vh), 150px); line-height: .98; letter-spacing: var(--ls-held); }
-.kontakt-text { margin-top: clamp(20px, 3vh, 32px); font-size: var(--g-unter); line-height: 1.4; color: #FFFFFF; }
+.kontakt-brief { margin-top: clamp(22px, 3.4vh, 40px); display: flex; align-items: flex-end; gap: clamp(18px, 2vw, 28px); }
+.kontakt-bild { margin: 0; flex: none; width: clamp(128px, 34vw, 168px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
+  background: #E9E9E9; box-shadow: 0 26px 50px -30px rgba(110, 24, 10, .6); }
+.kontakt-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; max-width: none; max-height: none; }
+.kontakt-text { font-size: var(--g-unter); line-height: 1.4; color: #FFFFFF; padding-bottom: .2em; }
 @media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
   .kontakt { min-height: min(100svh, 1000px); display: grid; align-items: center; }
   .kontakt-feld { height: 62%; }
   .kontakt-raster { grid-template-columns: 6fr 5fr; gap: 6vw; align-items: end; }
   .kontakt-titel { font-size: clamp(64px, min(6.6vw, 12.6vh), 150px); }
+  .kontakt-bild { width: clamp(150px, min(13vw, 24vh), 230px); }
 }
 .formular { position: relative; display: grid; gap: 30px; }
 .feld { display: grid; gap: 8px; }
@@ -392,7 +423,6 @@ html:not(.bewegt) .stimme { width: 100%; }
 .fuss { position: relative; padding-block: clamp(72px, 8vw, 140px) 96px; background: var(--flaeche); }
 .fuss-schluss { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; }
 .fuss-claim { font-size: clamp(44px, 6vw, 112px); font-weight: var(--gw-held); letter-spacing: var(--ls-held); line-height: 1; }
-.fuss-zug { width: clamp(120px, 11vw, 168px); margin-bottom: .2em; }
 .fuss-raster { display: grid; gap: 18px; margin-top: clamp(48px, 6vw, 110px); padding-top: 30px; box-shadow: inset 0 2px 0 var(--haarlinie); font-size: 15px; }
 .fuss-angebot { color: var(--schrift-2); }
 .fuss-links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
@@ -469,13 +499,13 @@ html.bewegt .logo-bild { transform: translate3d(0, 104%, 0); will-change: transf
   .nav.offen ul li { transform: none; opacity: 1; }
   .nav.offen ul li:nth-child(2) { transition-delay: .04s; } .nav.offen ul li:nth-child(3) { transition-delay: .08s; }
   .nav.offen ul li:nth-child(4) { transition-delay: .12s; } .nav.offen ul li:nth-child(5) { transition-delay: .16s; }
-  .nav .nav-kontakt { margin-top: 18px; font-size: 17px; letter-spacing: 0; font-weight: var(--gw-stark); padding: 14px 26px; }
+  .nav ul a.nav-kontakt, .nav ul a.nav-kontakt:hover { margin-top: 18px; font-size: 17px; letter-spacing: 0; padding: 15px 24px 15px 28px; }
   .nav.offen::before { opacity: 0; }
   .nav.offen { height: 100vh; height: 100dvh; align-items: flex-start; }
   .nav.offen .nav-innen { height: var(--nav-hoehe); }
 }
 html.im-rahmen .welten { display: none; }
-html.bewegt .nav .wortmarke, html.bewegt .menue-knopf { opacity: 0; }
+html.bewegt .nav .wortmarke, html.bewegt .menue-knopf, html.bewegt .nav a.kopf-kontakt { opacity: 0; }
 @media (min-width: 1100px) { html.bewegt .nav li { opacity: 0; } }
 html.bewegt:not(.geteilt) .hero-titel, html.bewegt:not(.geteilt) .haltung { opacity: 0; }
 html.bewegt .hero-titel .we { transform: translateY(140%); }

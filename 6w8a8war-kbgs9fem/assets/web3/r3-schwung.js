@@ -89,13 +89,13 @@
     const d = pixel(), w = Math.round(cssW * d), h = Math.round(cssH * d);
     if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-    const gap = Math.max(15, cssH * .085) * d, lam = Math.max(760, cssW * 1.05) * d, Q = h, lang = Q * .44, lw = Math.max(1.1 * d, Q * .017);
-    const amp = .15 * (1 + .55 * (o.sp || 0)), off = o.off * d, jetzt = o.jetzt * d, breit = Math.max(1, o.breit * d), rand = .06 * w;
+    const gap = Math.max(15, cssH * .07) * d, lam = Math.max(760, cssW * 1.05) * d, Q = h, lang = Q * .56, lw = Math.max(1.2 * d, Q * .014);
+    const amp = .17 * (1 + .45 * (o.sp || 0)), off = o.off * d, jetzt = o.jetzt * d, breit = Math.max(1, o.breit * d), rand = .06 * w;
     const k0 = Math.floor((-off - lang) / gap), k1 = Math.ceil((w - off + lang) / gap), seg = [];
     for (let k = k0; k <= k1; k++) {
       const X = k * gap, sx = off + X, ph = TAU * X / lam + .7;
       const Y = Q * (.5 + amp * Math.sin(ph)), tg = Math.atan(Q * amp * Math.cos(ph) * TAU / lam);
-      const dreh = (.5 + .5 * Math.sin(TAU * X / (lam * 1.3) - .4 - (o.pb || 0))) * 1.25;
+      const dreh = (.5 + .5 * Math.sin(TAU * X / (lam * 1.3) - .4 - (o.pb || 0))) * .72;
       const g = o.q === 1 ? 1 : sanft((jetzt - sx) / breit + .5);
       const e = (.2 + .8 * g) * Math.min(1, sx / rand, (w - sx) / rand); if (e <= .003) continue;
       const a = tg + Math.PI / 2 - dreh, l = lang * (.4 + .6 * g), dx = Math.cos(a) * l / 2, dy = Math.sin(a) * l / 2;
@@ -314,7 +314,7 @@
     stillMalen(); addEventListener("resize", stillMalen);
     if (personBild && !personBild.complete) personBild.addEventListener("load", stillMalen);
     addEventListener("load", stillMalen);
-    const farbeU = unterschriften(); karten();
+    const farbeU = unterschriften(); karten(); navKnopf();
     menue(); welten(() => { stillMalen(); farbeU(); }); formular();
     return;
   }
@@ -337,8 +337,14 @@
   if (haltung) haltWoerter = teileWoerter(haltung);
   const atem = { k: 1, p1: 0, p2: 1.3, p3: 2.1, pb: 0 };
   const zband = { pb: 0, f: { p: 0, v: 0 }, sicht: false };
-  const spur = $(".laufband-spur"), laufband = $(".laufband");
-  const lauf = { x: 0, breite: 1, grund: 30, tempo: 30, halt: false };
+  const stSek = $(".stimmen"), stBuehne = $(".stimmen-buehne"), stSpur = $(".stimmen-spur");
+  const stInnen = $$(".stimme-innen"), stWer = $$(".stimme-wer"), stTakt = $$(".stimmen-takt i");
+  const sti = { an: false, top: 0, lauf: 1, w: 1, f: { p: 0, v: 0 }, alt: "" };
+  const lageStimmen = () => {
+    sti.an = !!(stBuehne && getComputedStyle(stBuehne).position === "sticky"); sti.alt = "";
+    if (!sti.an) { if (stSpur) stSpur.style.transform = ""; stInnen.concat(stWer).forEach(el => { el.style.transform = ""; el.style.opacity = ""; }); return; }
+    sti.top = stSek.getBoundingClientRect().top + scrollY; sti.lauf = Math.max(1, stSek.offsetHeight - innerHeight); sti.w = stBuehne.clientWidth;
+  };
   let heroSichtbar = true, neuMalen = false;
   const SH = { o: 1 };
   VOR.push(() => {
@@ -431,12 +437,21 @@
       feder(halt, r0, 90, 1, dt); const N = haltWoerter.length, Lw = 3, hp = klemm(halt.p);
       for (let i = 0; i < N; i++) { const t = sanft((hp * (N + Lw) - i) / Lw), v = ((1 - t) * 112).toFixed(1);
         if (halt.alt[i] !== v) { halt.alt[i] = v; haltWoerter[i].style.transform = v === "0.0" ? "none" : `translate3d(0,${v}%,0)`; } } }
-    if (spur && lauf.breite > 1) {
-      const ziel = lauf.halt ? 0 : lauf.grund;
-      lauf.tempo += (ziel - lauf.tempo) * (1 - Math.exp(-dt / .35));
-      lauf.x -= (lauf.tempo + sp * 260) * dt;
-      if (-lauf.x >= lauf.breite) lauf.x += lauf.breite;
-      spur.style.transform = `translate3d(${lauf.x.toFixed(2)}px,0,0)`;
+    if (sti.an) {
+      const roh = klemm((y - sti.top) / sti.lauf);
+      feder(sti.f, roh, 150, 1, dt);
+      if (Math.abs(sti.f.p - roh) < 1e-5 && Math.abs(sti.f.v) < 1e-5) { sti.f.p = roh; sti.f.v = 0; }
+      if (y > sti.top - H * 1.1 && y < sti.top + sti.lauf + H * 1.1) {
+        const n = stInnen.length, r0 = klemm(sti.f.p) * (n - 1), j = Math.min(n - 2, Math.floor(r0));
+        const u = window.SCHWUNG_OHNE_HALT ? r0 : j + sanft(klemm((r0 - j - .2) / .6)), neig = -4.5 * sv;
+        const k = `${u.toFixed(4)}|${neig.toFixed(2)}`;
+        if (k !== sti.alt) { sti.alt = k;
+          stSpur.style.transform = `translate3d(${(-u * sti.w).toFixed(1)}px,0,0) skewX(${neig.toFixed(2)}deg)`;
+          for (let i = 0; i < n; i++) { const dd = i - u, a = Math.min(1, Math.abs(dd));
+            stInnen[i].style.transform = `translate3d(${(dd * .14 * sti.w).toFixed(1)}px,0,0)`; stInnen[i].style.opacity = (1 - .75 * a).toFixed(3);
+            if (stWer[i]) stWer[i].style.transform = `translate3d(${(dd * .1 * sti.w).toFixed(1)}px,0,0)`;
+            if (stTakt[i]) stTakt[i].style.setProperty("--f", klemm(1 - Math.abs(dd)).toFixed(3)); } }
+      }
     }
     for (const m of magnete) {
       feder(m.fx, m.tx, 170, .42, dt); feder(m.fy, m.ty, 170, .42, dt);
@@ -456,6 +471,11 @@
   gsap.fromTo(personBild, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.8, ease: "expo.out", delay: .25, onStart: () => { person.style.opacity = 1; } });
   const navEin = $$(".nav [data-ein]");
   gsap.fromTo(navEin, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: .07, delay: .35 });
+  const navCta = $(".nav-cta");
+  if (navCta && getComputedStyle(navCta).display !== "none") gsap.timeline({ delay: .85 })
+    .fromTo(navCta, { opacity: 1, x: 22, clipPath: "inset(0% 0% 0% 100% round 999px)" }, { x: 0, clipPath: "inset(0% 0% 0% 0% round 999px)", duration: 1.15, ease: "expo.out", clearProps: "clipPath,transform,opacity" })
+    .fromTo($$(".nav-cta-text, .nav-cta-pfeil", navCta), { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 1, ease: "back.out(1.7)", stagger: .09, clearProps: "transform,opacity" }, "-=.9");
+  else if (navCta) navCta.style.opacity = "1";
   const kopfWoerter = teileWoerter($('[data-hero="headline"]'));
   const tl = gsap.timeline({ delay: .5, defaults: { ease: "expo.out" } });
   tl.fromTo(kopfWoerter, { yPercent: 112, y: 0 }, { yPercent: 0, y: 0, duration: 1.5, stagger: .075 })
@@ -497,15 +517,6 @@
     gsap.fromTo($(".foto-vorhang", fm), { scaleY: 1 }, { scaleY: 0, ease: "power2.inOut", scrollTrigger: st });
     gsap.fromTo($("img", fm), { scale: 1.12 }, { scale: 1, ease: "none", scrollTrigger: { ...st } });
   });
-  if (spur) {
-    const echt = $$(".stimme", spur);
-    for (let n = 0; n < 2; n++) echt.forEach(li => { const k = li.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.setAttribute("inert", ""); spur.appendChild(k); });
-    laufband.addEventListener("pointerenter", () => { lauf.halt = true; });
-    laufband.addEventListener("pointerleave", () => { lauf.halt = false; });
-    laufband.addEventListener("focusin", () => { lauf.halt = true; });
-    laufband.addEventListener("focusout", () => { lauf.halt = false; });
-  }
-  const laufMass = () => { if (spur) lauf.breite = spur.scrollWidth / 3; };
   const nav = $("#nav");
   let navY = 0;
   lenis.on("scroll", ({ scroll, direction }) => {
@@ -535,13 +546,13 @@
   });
   const schliesseMenue = menue(lenis);
   formular(gsap);
-  const farbeU = unterschriften(); karten();
+  const farbeU = unterschriften(); karten(); navKnopf();
   const dokTop = el => el.getBoundingClientRect().top + scrollY;
   const lage = () => {
-    lageRest(); navLagen(); navZustand();
+    lageRest(); lageStimmen(); navLagen(); navZustand();
     if (warumEl) { wk.top = dokTop(warumEl); wk.h = warumBuehne.offsetHeight; wk.w = warumBuehne.clientWidth; wk.alt = ""; }
   };
-  const neu = erzwingen => { mass(); laufMass(); linienNeu(erzwingen === true); lage(); };
+  const neu = erzwingen => { mass(); linienNeu(erzwingen === true); lage(); };
   welten(() => { neu(true); farbeU(); ScrollTrigger.refresh(); });
   addEventListener("resize", neu);
   if (window.ResizeObserver) new ResizeObserver(() => { mass(); lage(); }).observe(document.body);
@@ -570,7 +581,8 @@
       if (schreiben) { try { const u = new URL(location.href); if (n === "1") u.searchParams.set("welt", "1"); else u.searchParams.delete("welt"); history.replaceState(null, "", u); } catch (e) {   } }
       const fertig = () => { if (nachher) nachher(); };
       fertig();
-      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 40px ${n === "2" ? "Nohemi" : '"Instrument Sans"'}`), document.fonts.load(`500 20px ${n === "2" ? "Nohemi" : '"Instrument Sans"'}`)]).then(fertig, fertig);
+      const fam = n === "2" ? "Sora" : '"Instrument Sans"';
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`600 40px ${fam}`), document.fonts.load(`700 40px ${fam}`), document.fonts.load(`500 20px ${fam}`)]).then(fertig, fertig);
     };
     knoepfe.forEach(k => k.addEventListener("click", () => setze(k.dataset.weltKnopf, true)));
     window.SchwungWelt = n => setze(String(n), true);
@@ -597,6 +609,14 @@
       onEnter: () => gsap.to(S, { p: 1, duration: S.v.dauer / 1000, delay: .4, ease: "none", overwrite: true, onUpdate: () => male(S) }) }));
     window.SchwungUnterschrift = liste;
     return farbe;
+  }
+  function navKnopf() {
+    const k = $(".nav-cta"); if (!k) return;
+    const f = $(".nav-cta-fuellung", k);
+    const setze = e => { const r = k.getBoundingClientRect(); k.classList.add("springt"); k.style.setProperty("--mx", e.clientX - r.left < r.width / 2 ? "0%" : "100%"); };
+    const los = () => { void getComputedStyle(f).clipPath; k.classList.remove("springt"); };
+    k.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; setze(e); k.classList.remove("gefuellt"); los(); k.classList.add("gefuellt"); });
+    k.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; setze(e); los(); k.classList.remove("gefuellt"); });
   }
   function karten() {
     const ks = $$(".ang");

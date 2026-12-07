@@ -26,8 +26,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="preload" as="font" type="font/woff2" href="assets/schriften/nohemi/Nohemi-Bold.woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Sora:wght@400..700&display=swap">
 <link rel="preload" as="image" href="assets/fotos-web/dsc_5290-frei.webp" imagesrcset="assets/web2/r2-schwung/frei-5290-720.webp 720w, assets/fotos-web/dsc_5290-frei.webp 1431w" imagesizes="(min-width: 900px) 52vw, 92vw">
 <link rel="stylesheet" href="assets/web3/r3-schwung.css">
 </head>
@@ -38,14 +37,15 @@
   <div class="nav-innen">
     <a class="wortmarke" href="#top" aria-label="Gianluca Lombardi, zum Anfang" data-ein>Gianluca Lombardi</a>
     <nav aria-label="Hauptnavigation">
-      <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue" data-ein><span class="menue-wort">Menü</span><span class="menue-striche" aria-hidden="true"><i></i><i></i></span></button>
       <ul id="menue">
         <li data-ein><a href="#vertriebstrainings">Vertriebstrainings</a></li>
         <li data-ein><a href="#keynotes">Keynotes</a></li>
         <li data-ein><a href="#sparring">Sparring</a></li>
         <li data-ein><a href="#ueber-mich">Über mich</a></li>
-        <li data-ein><a class="nav-kontakt" href="#kontakt">Kontakt</a></li>
+        <li class="menue-kontakt"><a class="knopf knopf-cta" href="#kontakt"><span class="knopf-text">Kontakt</span><span class="knopf-pfeil" aria-hidden="true">→</span></a></li>
       </ul>
+      <a class="nav-cta magnet" href="#kontakt"><span class="nav-cta-fuellung" aria-hidden="true"></span><span class="nav-cta-text">Kontakt</span><span class="nav-cta-pfeil" aria-hidden="true">→</span></a>
+      <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue" data-ein><span class="menue-wort">Menü</span><span class="menue-striche" aria-hidden="true"><i></i><i></i></span></button>
     </nav>
   </div>
 </header>
@@ -76,7 +76,6 @@
   
   <section class="warum koralle" id="warum" aria-labelledby="warum-label">
     <div class="warum-buehne">
-      <div class="acht-aus acht-warum" aria-hidden="true" data-acht-aus data-ruhig data-an-koralle data-quer=".71 .8 .03" data-quer-anker="unten" data-hoch="1.5 .8 .03" data-hoch-anker="unten" data-schutz=".label, .haltung"><canvas></canvas></div>
       <div class="w warum-innen">
         <p class="label" id="warum-label">Warum</p>
         <p class="haltung" data-lesen>Die Leistung ist nicht das Ziel, sondern ein Nebenprodukt aus der Freude.</p>
@@ -113,7 +112,7 @@
       <div class="ang-raster">
         <article class="ang" id="vertriebstrainings" data-auftritt>
           <div class="foto-maske ang-bild">
-            <img src="assets/web3/bild-training.webp" width="1600" height="1065" loading="lazy" decoding="async" alt="Gianluca Lombardi im grauen Sakko im Grünen, schaut lächelnd nach oben." style="object-position: 50% 30%">
+            <img src="assets/web3/bild-training.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im schwarzen Sakko, er knöpft es zu" style="object-position: 50% 22%">
             <span class="foto-vorhang" aria-hidden="true"></span>
           </div>
           <div class="ang-koerper">
@@ -150,11 +149,11 @@
 
   
   <section class="ueber dunkel" id="ueber-mich" aria-labelledby="ueber-titel">
-    <div class="acht-aus acht-ueber" aria-hidden="true" data-acht-aus data-quer="1 1.06 -.07" data-hoch="1 1.1 .1" data-hoch-anker="unten" data-schutz=".ueber-text, .foto"><canvas></canvas></div>
+    <div class="acht-aus acht-ueber" aria-hidden="true" data-acht-aus data-halb="2" data-quer=".58 .975 -.05" data-hoch=".9 1.018 -.05" data-schutz=".ueber-text, .foto"><canvas></canvas></div>
     <div class="w ueber-raster">
       <figure class="foto foto-hoch">
         <div class="foto-maske">
-          <img src="assets/web2/r2-schwung/studio-16-1600.webp" srcset="assets/web2/r2-schwung/studio-16-640.webp 640w, assets/web2/r2-schwung/studio-16-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 90vw" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im dunklen Sakko, lacht herzlich.">
+          <img src="assets/web3/bild-ueber-schwung.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im schwarzen Sakko, eine Hand in der Tasche">
           <span class="foto-vorhang" aria-hidden="true"></span>
         </div>
       </figure>
@@ -162,6 +161,7 @@
         <p class="label" data-auftritt>Über mich</p>
         <h2 class="h2" id="ueber-titel" data-zeilen><span class="zeile"><span>Ich komme aus dem Verkauf.</span></span></h2>
         <p class="fliess ueber-fliess" data-linien>Lehre bei Helvetia, Kundenberater, Verkaufsleiter mit eigenem Team. Am meisten beschäftigt hat mich die Frage, was einen Menschen gern verkaufen lässt.</p>
+        <p class="ueber-gruss" data-auftritt>Gerne begleite ich dich auf deinem Weg.</p>
         <div class="unterschrift unterschrift-ueber" role="img" aria-label="Unterschrift Gianluca Lombardi"><canvas data-unterschrift="voll"></canvas></div>
       </div>
     </div>
@@ -230,19 +230,20 @@
 
   
   <section class="stimmen" id="stimmen" aria-labelledby="stimmen-titel">
-    <div class="acht-aus acht-stimmen" aria-hidden="true" data-acht-aus data-halb="1" data-quer="1.15 -.12 -.06" data-hoch="1.2 -.16 .02" data-schutz=".stimmen-kopf > div"><canvas></canvas></div>
-    <div class="w stimmen-kopf">
-      <div>
-        <p class="label" data-auftritt>Stimmen</p>
-        <h2 class="h2" id="stimmen-titel" data-zeilen><span class="zeile"><span>Was hängen bleibt.</span></span></h2>
+    <div class="stimmen-buehne">
+      <div class="acht-aus acht-stimmen" aria-hidden="true" data-acht-aus data-halb="1" data-quer="1.15 -.12 -.06" data-hoch="1.2 -.16 .02" data-schutz=".stimmen-kopf > div"><canvas></canvas></div>
+      <div class="w stimmen-kopf">
+        <div>
+          <p class="label" data-auftritt>Stimmen</p>
+          <h2 class="h2" id="stimmen-titel" data-zeilen><span class="zeile"><span>Was hängen bleibt.</span></span></h2>
+        </div>
       </div>
-    </div>
-    <div class="laufband" data-auftritt>
-      <ul class="laufband-spur">
-        <li class="stimme"><blockquote>«Gebucht hatten wir ein Training zur Gesprächsführung. Das haben wir bekommen, und dazu ein Gespräch über das, was im Team zwischen den Terminen passiert.»</blockquote><p class="stimme-wer">Leiterin Verkauf, Fahrzeughandel</p></li>
-        <li class="stimme"><blockquote>«Er hört zu, bis man selbst merkt, was man gerade gesagt hat. Heute höre ich in meinen eigenen Gesprächen anders hin.»</blockquote><p class="stimme-wer">Geschäftsführer, Maschinenbau</p></li>
-        <li class="stimme"><blockquote>«Nach dem Kickoff ging es beim Apéro kaum um Zahlen. Die meisten redeten über seine Frage, woher Leistung kommt.»</blockquote><p class="stimme-wer">Vertriebsleiter, Telekommunikation</p></li>
-      </ul>
+      <ol class="stimmen-spur">
+        <li class="stimme"><figure class="stimme-innen"><blockquote><span class="gf">«</span>Gebucht hatten wir ein Training zur Gesprächsführung. Das haben wir bekommen, und dazu ein Gespräch über das, was im Team zwischen den Terminen passiert.<span class="gf">»</span></blockquote><figcaption class="stimme-wer">Leiterin Verkauf, Fahrzeughandel</figcaption></figure></li>
+        <li class="stimme"><figure class="stimme-innen"><blockquote><span class="gf">«</span>Er hört zu, bis man selbst merkt, was man gerade gesagt hat. Heute höre ich in meinen eigenen Gesprächen anders hin.<span class="gf">»</span></blockquote><figcaption class="stimme-wer">Geschäftsführer, Maschinenbau</figcaption></figure></li>
+        <li class="stimme"><figure class="stimme-innen"><blockquote><span class="gf">«</span>Nach dem Kickoff ging es beim Apéro kaum um Zahlen. Die meisten redeten über seine Frage, woher Leistung kommt.<span class="gf">»</span></blockquote><figcaption class="stimme-wer">Vertriebsleiter, Telekommunikation</figcaption></figure></li>
+      </ol>
+      <div class="stimmen-takt" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
   </section>
 
@@ -256,6 +257,12 @@
           <span class="zeile"><span>dich gerade?</span></span>
         </h2>
         <p class="kontakt-text" data-auftritt>Ein paar Zeilen genügen.</p>
+        <figure class="foto kontakt-foto">
+          <div class="foto-maske">
+            <img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera">
+            <span class="foto-vorhang" aria-hidden="true"></span>
+          </div>
+        </figure>
       </div>
       <form class="formular" id="formular" novalidate data-auftritt>
         <div class="formular-felder">
@@ -293,7 +300,6 @@
     <div class="fuss-marke">
       <p class="fuss-wortmarke">Gianluca Lombardi</p>
       <p class="fuss-claim">Bewusst performen.</p>
-      <div class="unterschrift unterschrift-fuss" aria-hidden="true"><canvas data-unterschrift="voll"></canvas></div>
     </div>
     <p class="fuss-angebot">Vertriebstrainings · Keynotes · Sparring</p>
     <ul class="fuss-links">

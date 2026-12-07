@@ -19,7 +19,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Sora:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Sora:wght@300..700&display=swap">
 <link rel="stylesheet" href="assets/web3/r3-rundung.css">
 </head>
 <body>
@@ -28,6 +28,7 @@
 <header class="nav" id="nav">
   <div class="rahmen nav-innen">
     <a class="wortmarke" href="#oben" aria-label="Gianluca Lombardi, nach oben" translate="no">Gianluca Lombardi</a>
+    <a class="nav-kontakt kopf-kontakt" href="#kontakt"><span class="nk-wort">Kontakt</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
     <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptnav"><span class="menue-wort">Menü</span><span class="menue-striche" aria-hidden="true"><i></i><i></i></span></button>
     <nav aria-label="Hauptnavigation" id="hauptnav">
       <ul>
@@ -35,7 +36,7 @@
         <li><a href="#keynotes">Keynotes</a></li>
         <li><a href="#sparring">Sparring</a></li>
         <li><a href="#ueber">Über mich</a></li>
-        <li><a class="nav-kontakt magnet" href="#kontakt"><span>Kontakt</span></a></li>
+        <li class="nav-kontakt-li"><a class="nav-kontakt" href="#kontakt"><span class="nk-wort">Kontakt</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a></li>
       </ul>
     </nav>
   </div>
@@ -105,11 +106,11 @@
       </div>
       <div class="karten">
         <article class="karte" id="vertriebstrainings" aria-labelledby="k1-titel">
-          <figure class="karte-bild"><img src="assets/web3/bild-training.webp" width="1600" height="1065" loading="lazy" decoding="async" style="--op: 50% 28%" alt="Gianluca Lombardi im hellen Sakko im Grünen, den Blick nach oben"></figure>
+          <figure class="karte-bild"><img src="assets/web3/bild-training.webp" width="1600" height="2400" loading="lazy" decoding="async" style="--op: 50% 22%" alt="Gianluca Lombardi im schwarzen Sakko, er knöpft es zu"></figure>
           <div class="karte-text">
             <h3 class="karte-titel" id="k1-titel">Vertriebstrainings</h3>
             <p class="karte-zeile">Ein Team, das gern ins Gespräch geht.</p>
-            <a class="knopf linie" href="#kontakt"><span>Training anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+            <a class="knopf koralle klein" href="#kontakt"><span>Training anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
           </div>
         </article>
         <article class="karte" id="keynotes" aria-labelledby="k2-titel">
@@ -117,7 +118,7 @@
           <div class="karte-text">
             <h3 class="karte-titel" id="k2-titel">Keynotes</h3>
             <p class="karte-zeile">Einen Saal zum Nachdenken bringen.</p>
-            <a class="knopf linie" href="#kontakt"><span>Keynote anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+            <a class="knopf koralle klein" href="#kontakt"><span>Keynote anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
           </div>
         </article>
         <article class="karte" id="sparring" aria-labelledby="k3-titel">
@@ -125,7 +126,7 @@
           <div class="karte-text">
             <h3 class="karte-titel" id="k3-titel">Sparring</h3>
             <p class="karte-zeile">Klarer sehen, bevor du entscheidest.</p>
-            <a class="knopf linie" href="#kontakt"><span>Sparring anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+            <a class="knopf koralle klein" href="#kontakt"><span>Sparring anfragen</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
           </div>
         </article>
       </div>
@@ -141,6 +142,7 @@
       </div>
       <div class="ueber-text">
         <p class="ueber-lauf" data-auf>Lehre bei Helvetia, Kundenberater, Verkaufsleiter mit eigenem Team. Am meisten beschäftigt hat mich die Frage, was einen Menschen gern verkaufen lässt.</p>
+        <p class="ueber-gruss" data-auf>Gerne begleite ich dich auf deinem Weg.</p>
         <p class="unterschrift ueber-zug" aria-hidden="true"><canvas data-strich="voll" data-fett="1.05"></canvas></p>
       </div>
     </div>
@@ -189,31 +191,44 @@
   </section>
 
   
-  <section class="referenzen" id="referenzen" aria-labelledby="ref-titel">
-    <div class="rahmen">
-      <h2 class="ueberzeile" id="ref-titel" data-auf>Referenzen</h2>
-      <ul class="logos">
-        <li class="logo"><span class="logo-fenster"><span class="logo-bild logo-helvetia" role="img" translate="no" aria-label="Helvetia"></span></span></li>
-        <li class="logo"><span class="trenn" aria-hidden="true"></span><span class="logo-fenster"><span class="logo-bild logo-hwz" role="img" translate="no" aria-label="HWZ Hochschule für Wirtschaft Zürich"></span></span></li>
-        <li class="logo"><span class="trenn" aria-hidden="true"></span><span class="logo-fenster"><span class="logo-bild logo-zurich" role="img" translate="no" aria-label="Zurich"></span></span></li>
-      </ul>
-    </div>
-  </section>
+  <div class="seitwaerts" id="seitwaerts">
+    <div class="sw-klebt">
+      <div class="sw-spur">
+        <section class="referenzen sw-tafel" id="referenzen" aria-labelledby="ref-titel">
+          <div class="rahmen ref-innen">
+            <h2 class="ueberzeile" id="ref-titel" data-auf>Referenzen</h2>
+            <ul class="logos">
+              <li class="logo"><span class="logo-fenster"><span class="logo-bild logo-helvetia" role="img" translate="no" aria-label="Helvetia"></span></span></li>
+              <li class="logo"><span class="trenn" aria-hidden="true"></span><span class="logo-fenster"><span class="logo-bild logo-hwz" role="img" translate="no" aria-label="HWZ Hochschule für Wirtschaft Zürich"></span></span></li>
+              <li class="logo"><span class="trenn" aria-hidden="true"></span><span class="logo-fenster"><span class="logo-bild logo-zurich" role="img" translate="no" aria-label="Zurich"></span></span></li>
+            </ul>
+          </div>
+        </section>
 
-  
-  <section class="stimmen ton-flaeche" aria-labelledby="stimmen-titel">
-    <div class="rahmen stimmen-kopf">
-      <p class="ueberzeile" data-auf>Stimmen</p>
-      <h2 id="stimmen-titel" class="titel" data-zeilen><span class="zl"><span>Was hängen bleibt.</span></span></h2>
-    </div>
-    <div class="band" data-auf>
-      <div class="band-spur">
-        <figure class="stimme"><blockquote>«Gebucht hatten wir ein Training zur Gesprächsführung. Das haben wir bekommen, und dazu ein Gespräch über das, was im Team zwischen den Terminen passiert.»</blockquote><figcaption>Leiterin Verkauf, Fahrzeughandel</figcaption></figure>
-        <figure class="stimme"><blockquote>«Er hört zu, bis man selbst merkt, was man gerade gesagt hat. Heute höre ich in meinen eigenen Gesprächen anders hin.»</blockquote><figcaption>Geschäftsführer, Maschinenbau</figcaption></figure>
-        <figure class="stimme"><blockquote>«Nach dem Kickoff ging es beim Apéro kaum um Zahlen. Die meisten redeten über seine Frage, woher Leistung kommt.»</blockquote><figcaption>Vertriebsleiter, Telekommunikation</figcaption></figure>
+        <section class="stimmen" aria-labelledby="stimmen-titel">
+          <div class="stimmen-kopf sw-tafel">
+            <div class="rahmen">
+              <p class="ueberzeile" data-auf>Stimmen</p>
+              <h2 id="stimmen-titel" class="titel stimmen-titel" data-zeilen><span class="zl"><span>Was hängen bleibt.</span></span></h2>
+            </div>
+          </div>
+          <figure class="stimme sw-tafel"><div class="stimme-innen">
+            <p class="stimme-nr" aria-hidden="true"><span>01</span> / 03</p>
+            <blockquote><span class="gf gf-auf">«</span>Gebucht hatten wir ein Training zur Gesprächsführung. Das haben wir bekommen, und dazu ein Gespräch über das, was im Team zwischen den Terminen passiert.<span class="gf">»</span></blockquote>
+            <figcaption>Leiterin Verkauf, Fahrzeughandel</figcaption></div></figure>
+          <figure class="stimme sw-tafel"><div class="stimme-innen">
+            <p class="stimme-nr" aria-hidden="true"><span>02</span> / 03</p>
+            <blockquote><span class="gf gf-auf">«</span>Er hört zu, bis man selbst merkt, was man gerade gesagt hat. Heute höre ich in meinen eigenen Gesprächen anders hin.<span class="gf">»</span></blockquote>
+            <figcaption>Geschäftsführer, Maschinenbau</figcaption></div></figure>
+          <figure class="stimme sw-tafel"><div class="stimme-innen">
+            <p class="stimme-nr" aria-hidden="true"><span>03</span> / 03</p>
+            <blockquote><span class="gf gf-auf">«</span>Nach dem Kickoff ging es beim Apéro kaum um Zahlen. Die meisten redeten über seine Frage, woher Leistung kommt.<span class="gf">»</span></blockquote>
+            <figcaption>Vertriebsleiter, Telekommunikation</figcaption></div></figure>
+        </section>
       </div>
+      <div class="sw-weg" aria-hidden="true"><span></span></div>
     </div>
-  </section>
+  </div>
 
   
   <section class="kontakt" id="kontakt" aria-labelledby="kontakt-titel">
@@ -223,6 +238,7 @@
         <p class="ueberzeile" data-auf>Kontakt</p>
         <h2 id="kontakt-titel" class="titel kontakt-titel" data-zeilen><span class="zl"><span>Was beschäftigt</span></span> <span class="zl"><span>dich gerade?</span></span></h2>
         <p class="kontakt-text" data-auf>Ein paar Zeilen genügen.</p>
+        <figure class="kontakt-bild" data-auf><img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera"></figure>
       </div>
       <form class="formular" id="formular" novalidate data-auf>
         <div class="feld">
@@ -254,7 +270,6 @@
   <div class="rahmen">
     <div class="fuss-schluss">
       <p class="fuss-claim" data-zeilen><span class="zl"><span>Bewusst performen.</span></span></p>
-      <p class="unterschrift fuss-zug" aria-hidden="true"><canvas data-strich="voll" data-fett="1.1"></canvas></p>
     </div>
     <div class="fuss-raster">
       <a class="wortmarke" href="#oben" aria-label="Gianluca Lombardi, nach oben" translate="no">Gianluca Lombardi</a>
