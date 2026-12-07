@@ -265,7 +265,7 @@ html.bewegt .bild-maske { clip-path: inset(8% 10% 8% 10% round 6px); }
 .zeit-person img { height: 100%; width: auto; max-width: none; max-height: none; }
 .zeit-linie { display: none; }
 .strahl { position: relative; display: grid; gap: 38px; margin-top: 48px; padding-left: 30px; }
-.strahl-linie { position: absolute; left: 0; top: 10px; bottom: 6px; width: 2px; background: var(--haarlinie); border-radius: 2px; overflow: hidden; }
+.strahl-linie { display: none; position: absolute; left: 0; top: 10px; bottom: 6px; width: 2px; background: var(--haarlinie); border-radius: 2px; overflow: hidden; }
 .strahl-linie span { position: absolute; inset: 0; background: var(--schrift); }
 .station { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; }
 .st-jahr { position: relative; display: block; font-size: var(--g-jahr); font-weight: var(--gw-held); letter-spacing: -.05em; line-height: .9;
@@ -306,7 +306,7 @@ html.bewegt .st-fuell > span { transform: translate3d(101%, 0, 0); will-change: 
 html.bewegt .st-rolle { margin-top: 40px; }
 html.bewegt .st-rolle, html.bewegt .st-satz, html.bewegt .st-text { opacity: 0; will-change: transform, opacity; }
 html.bewegt .st-text { max-width: min(27em, 64vw); }
-html.bewegt .zeit-linie { display: block; right: auto; width: 100%; top: 50%; z-index: var(--ebene-inhalt); }
+html.bewegt .zeit-linie { display: none; }   
 @media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
   html.bewegt .zeit-raster { padding: calc(var(--nav-hoehe) + 4vh) 0 0; }
   html.bewegt .zeit-feld { left: 30%; height: 90%; }

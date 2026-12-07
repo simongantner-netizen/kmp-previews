@@ -81,6 +81,7 @@
     g.restore();
   }
   const TRAEGER = ".hero-titel, .haltung, .titel-gross, .station-jahr, .blatt-nutzen";
+  if (!H.classList.contains("bewegt")) $$("[data-nur-bewegt]").forEach(el => { el.dataset.mark = ""; delete el.dataset.mark; });
   const marken = $$("[data-mark]").map(el => {
     const traeger = el.closest(TRAEGER) || el.parentElement;
     traeger.classList.add("mark-traeger");
@@ -300,7 +301,7 @@
       const weiter = klemm((.3 * W - (o.mitte + x)) / (.16 * W));
       if (o.text) { const xE = sanft(.55, .9, q) * (1 - sanft(0, .7, weiter)); o.text.style.opacity = xE.toFixed(3); o.text.style.transform = `translate3d(0, ${((1 - xE) * 26).toFixed(1)}px, 0)`; }
       if (o.haken) { o.haken.p = klemm((q - .55) / .3); male(o.haken); }
-      if (o.marke) { o.marke.p = klemm((q - .25) / .55); malMarke(o.marke); }
+      if (o.marke) { o.marke.p = klemm((q - .25) / .55); malMarke(o.marke); const qr = (.58 * W - (o.mitte + x)) / (.22 * W); o.marke.c.style.opacity = (1 - sanft(1.05, 1.35, qr)).toFixed(3); }
     });
   }
   buehne($("section.weg"), p => { weg.p = p; wegZeichnen(); });

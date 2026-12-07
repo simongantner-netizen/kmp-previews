@@ -233,7 +233,7 @@ html.bewegt .foto-vorhang { transform: scaleY(1); }
 html.bewegt .woher { height: 420vh; padding: 0; }
 html.bewegt .woher-buehne { position: sticky; top: 0; height: 100vh; overflow: clip; }
 html.bewegt .woher-kopf { position: absolute; left: 0; right: 0; top: calc(var(--nav-h) + 3vh); z-index: 2; }
-html.bewegt .zeit-spur { position: absolute; left: 0; top: max(26vh, calc(var(--nav-h) + 3vh + var(--g-h2) * 1.1 + 5vh)); margin: 0; padding: 0; display: flex; column-gap: 0;
+html.bewegt .zeit-spur { position: absolute; left: 0; top: max(30vh, calc(var(--nav-h) + 3vh + var(--g-h2) * 1.1 + 11vh));    margin: 0; padding: 0; display: flex; column-gap: 0;
   max-width: none; will-change: transform; --band-h: clamp(80px, 12vh, 170px); }
 html.bewegt .station { flex: none; width: 40vw; }
 html.bewegt .station-jahr { font-size: clamp(88px, min(12.5vw, 21vh), 270px); }
