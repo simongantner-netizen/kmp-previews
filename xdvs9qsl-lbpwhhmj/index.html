@@ -9,11 +9,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#E9DDC7">
 <link rel="preload" href="assets/fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=d29ff124">
 <script>
   document.documentElement.classList.add("js");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("ruhig");
-  if (/[?&]diag/.test(location.search)) document.write('<script src="diag.js"><\/script>');
+  if (/[?&]diag/.test(location.search)) document.write('<script src="diag.js?v=efa8db16"><\/script>');
 </script>
 </head>
 <body>
@@ -44,11 +44,16 @@
     </div>
     <div class="held" aria-hidden="true">
       <div class="held-buehne" data-held>
-        <video class="held-video" data-held-video muted playsinline preload="auto" poster="assets/img/held-ruhe5-1600.webp">
+        <video class="held-video" data-held-video autoplay muted playsinline preload="auto" poster="assets/img/held-leer.webp">
           <source src="assets/video/mandeln-rollen.mp4" type="video/mp4">
         </video>
+        <script>
+          (function (v) {
+            if (document.documentElement.classList.contains("ruhig")) { v.removeAttribute("autoplay"); v.setAttribute("poster", "assets/img/held-ruhe5-1600.webp"); }
+          })(document.currentScript.previousElementSibling);
+        </script>
         <div class="held-ersatz" data-held-ersatz>
-          <img class="held-ersatz-bild" src="assets/img/held-ruhe5-1600.webp" srcset="assets/img/held-ruhe5-800.webp 800w, assets/img/held-ruhe5-1600.webp 1600w" sizes="(max-width: 1080px) 100vw, 60vw" width="1600" height="900" alt="" decoding="async">
+          <img class="held-ersatz-bild" alt="" width="960" height="540" decoding="async" data-held-ersatz-bild>
         </div>
       </div>
     </div>
@@ -286,6 +291,6 @@
   </div>
 </footer>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="main.js" defer></script>
+<script src="main.js?v=55b035e6" defer></script>
 </body>
 </html>

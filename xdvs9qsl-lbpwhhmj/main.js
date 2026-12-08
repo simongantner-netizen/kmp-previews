@@ -55,27 +55,36 @@
     auftritte.forEach((el) => el.classList.add("ist-da"));
   }
   const video = $("[data-held-video]");
+  const ersatzBild = $("[data-held-ersatz-bild]");
   if (video && !ruhig) {
     video.muted = true; video.defaultMuted = true; video.playsInline = true;
-    video.removeAttribute("poster");
-    let entschieden = false;
+    let laeuft = false, ersatzAn = false;
     const ersatz = () => {
-      if (entschieden) return;
-      entschieden = true;
+      if (ersatzAn || laeuft) return;
+      ersatzAn = true;
       video.pause();
+      if (ersatzBild) ersatzBild.src = "assets/img/held-rollen.webp";
       html.classList.add("held-ohne-video");
     };
-    const los = () => {
-      if (entschieden) return;
-      const versuch = video.play();
-      if (versuch && versuch.then) {
-        versuch.then(() => { if (html.classList.contains("held-ohne-video")) video.pause(); else entschieden = true; }).catch(ersatz);
-      }
+    const versuch = () => {
+      if (laeuft || ersatzAn || video.ended) return;
+      const p = video.play();
+      if (p && p.then) p.then(() => { laeuft = true; }).catch((e) => { if (e && e.name === "NotAllowedError") ersatz(); });
     };
-    if (video.readyState >= 3) setTimeout(los, 300);
-    else video.addEventListener("canplay", () => setTimeout(los, 300), { once: true });
+    if (video.ended || video.currentTime > 4.5) video.currentTime = 0;
+    versuch();
+    video.addEventListener("loadeddata", versuch);
+    video.addEventListener("canplay", versuch);
     video.addEventListener("error", ersatz, { once: true });
-    setTimeout(() => { if (!entschieden && video.paused) ersatz(); }, 3500);
+    setTimeout(() => { if (!laeuft && video.readyState < 2) ersatz(); }, 6000);
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      laeuft = false; ersatzAn = false;
+      html.classList.remove("held-ohne-video");
+      if (ersatzBild) ersatzBild.removeAttribute("src");
+      video.currentTime = 0;
+      versuch();
+    });
   }
   const bandText = [
     ["Von Hand gemacht", "Marbach SG", "Gleiche Backstube", "Gleiches Rezept"],
