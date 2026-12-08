@@ -204,21 +204,12 @@
   const nahBild = $("[data-nah-bild]");
   const lupe = $("[data-lupe]");
   const glas = $("[data-lupe-glas]");
-  const BILD_B = 3840, BILD_H = 2160, TEX_B = 1344, TEX_H = 760;
-  const MANDEL = { x0: 0.26, x1: 0.96, y0: 0.07, y1: 0.99 };
-  let lupeAn = false, nahOffen = false, maske = null, mB = 0, mH = 0;
+  const ZOOM = 1.35, BILD_B = 2688, BILD_H = 1520;
+  let lupeAn = false, nahOffen = false;
   if (nahBuehne && lupe && glas && feinZeiger && !ruhig) {
     const lupeLaden = () => {
-      glas.style.backgroundImage = "url('assets/img/nah3-lupe.webp')";
-      glas.style.backgroundSize = `${TEX_B}px ${TEX_H}px`;
-      const m = new Image();
-      m.src = "assets/img/nah3-maske.png";
-      m.decode().then(() => {
-        const c = document.createElement("canvas");
-        c.width = mB = m.naturalWidth; c.height = mH = m.naturalHeight;
-        const k = c.getContext("2d"); k.drawImage(m, 0, 0);
-        maske = k.getImageData(0, 0, mB, mH).data;
-      }).catch(() => {});
+      glas.style.backgroundImage = "url('assets/img/nah5-4096.webp')";
+      glas.style.backgroundImage = 'image-set(url("assets/img/nah5-4096.avif") type("image/avif"), url("assets/img/nah5-4096.webp") type("image/webp"))';
     };
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { lupeLaden(); io.disconnect(); } }, { rootMargin: "100% 0px" });
@@ -231,14 +222,12 @@
       const s = Math.max(W / BILD_B, H / BILD_H);
       const dw = BILD_B * s, dh = BILD_H * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
       const cx = e.clientX - r.left, cy = e.clientY - r.top;
-      const u = (cx - ox) / dw, v = (cy - oy) / dh;
-      const aufMandel = maske ? maske[((klemme(v, 0, 0.999) * mH | 0) * mB + (klemme(u, 0, 0.999) * mB | 0)) * 4] > 127 : false;
       const lw = lupe.offsetWidth, lh = lupe.offsetHeight;
       lupe.style.setProperty("--lx", `${cx - lw / 2}px`);
       lupe.style.setProperty("--ly", `${cy - lh / 2}px`);
-      const pu = klemme((u - MANDEL.x0) / (MANDEL.x1 - MANDEL.x0)), pv = klemme((v - MANDEL.y0) / (MANDEL.y1 - MANDEL.y0));
-      glas.style.backgroundPosition = `${-(pu * (TEX_B - lw)).toFixed(1)}px ${-(pv * (TEX_H - lh)).toFixed(1)}px`;
-      if (aufMandel !== lupeAn) { lupe.classList.toggle("ist-an", aufMandel); lupeAn = aufMandel; }
+      glas.style.backgroundSize = `${(dw * ZOOM).toFixed(1)}px ${(dh * ZOOM).toFixed(1)}px`;
+      glas.style.backgroundPosition = `${(-((cx - ox) * ZOOM - (lw / 2 - 4))).toFixed(1)}px ${(-((cy - oy) * ZOOM - (lh / 2 - 4))).toFixed(1)}px`;
+      if (!lupeAn) { lupe.classList.add("ist-an"); lupeAn = true; }
     });
     nahBuehne.addEventListener("pointerleave", () => { lupe.classList.remove("ist-an"); lupeAn = false; });
   }
