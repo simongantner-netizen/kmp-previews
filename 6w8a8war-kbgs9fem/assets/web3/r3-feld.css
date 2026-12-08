@@ -203,15 +203,16 @@ html.bewegt .hero { position: absolute; inset: 0; min-height: 0; }
 @media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) { .hero-person { height: 52%; } }
 @media (max-height: 700px) and (max-width: 899px) { .hero-person { height: 41%; } }
 .warum { position: relative; isolation: isolate; padding-block: calc(var(--abschnitt) * 1.2); min-height: min(100svh, 900px); display: grid; align-items: center;
-  --schrift: #FFFFFF; --schrift-rgb: 255, 255, 255; --schrift-3: rgba(255, 255, 255, .86); --fokus: #FFFFFF; color: #FFFFFF; }
+  --schrift: var(--tintenblau); --schrift-rgb: 31, 52, 86; --fokus: var(--schrift); color: var(--schrift); }
+html[data-welt="2"] .warum { --schrift: var(--egyptian); --schrift-rgb: 3, 32, 61; }
 .warum-flaeche { position: absolute; inset: 0; z-index: -1; background: var(--koralle); pointer-events: none; overflow: hidden; }
 .warum-flaeche canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html.bewegt .warum { position: absolute; inset: 0; padding: 0; min-height: 0; pointer-events: none; z-index: 3; }
 html.bewegt .warum-flaeche { clip-path: circle(0px at 0% 100%); }
 .warum-inhalt { text-align: center; }
-.warum .ueberzeile { color: rgba(255, 255, 255, .9); }
+.warum .ueberzeile { color: var(--schrift); }
 .haltung { font-size: var(--g-haltung); font-weight: var(--gw-held); line-height: 1.02; letter-spacing: var(--ls-held); max-width: 13.6em;
-  margin: clamp(18px, 3vh, 36px) auto 0; text-wrap: balance; color: #FFFFFF; }
+  margin: clamp(18px, 3vh, 36px) auto 0; text-wrap: balance; color: var(--schrift); }
 html.bewegt .warum-ueber { opacity: 0; }
 .ansatz { position: relative; }
 html.bewegt .ansatz { height: 420vh; overflow: clip; }
@@ -382,23 +383,31 @@ html.bewegt .zeit-linie { display: none; }
 .kontakt { position: relative; padding-block: var(--abschnitt) calc(var(--abschnitt) * 1.1); overflow: clip; isolation: isolate; }
 .kontakt-feld { position: absolute; z-index: var(--ebene-feld); pointer-events: none; left: 0; right: 0; bottom: 0; height: 46%; }
 .kontakt-feld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.kontakt-raster { display: grid; gap: clamp(40px, 6vh, 64px); z-index: var(--ebene-inhalt); align-items: start; }
+.kontakt-raster { display: grid; gap: clamp(32px, 5vh, 56px); z-index: var(--ebene-inhalt); align-items: start;
+  grid-template-areas: "kopf" "bild" "form"; }
+.kontakt-kopf { grid-area: kopf; }
 .kontakt-titel { font-size: clamp(44px, min(12vw, 7.6vh), 150px); line-height: .98; letter-spacing: var(--ls-held); }
-.kontakt-brief { margin-top: clamp(22px, 3.4vh, 40px); display: flex; align-items: flex-end; gap: clamp(18px, 2vw, 28px); }
-.kontakt-bild { margin: 0; flex: none; width: clamp(128px, 34vw, 168px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
+.kontakt-bild { grid-area: bild; margin: 0; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
   background: #E9E9E9; box-shadow: 0 26px 50px -30px rgba(110, 24, 10, .6); }
-.kontakt-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; max-width: none; max-height: none; }
-.kontakt-text { font-size: var(--g-unter); line-height: 1.4; color: #FFFFFF; padding-bottom: .2em; }
-@media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
-  .kontakt { min-height: min(100svh, 1000px); display: grid; align-items: center; }
-  .kontakt-feld { height: 62%; }
-  .kontakt-raster { grid-template-columns: 6fr 5fr; gap: 6vw; align-items: end; }
-  .kontakt-titel { font-size: clamp(64px, min(6.6vw, 12.6vh), 150px); }
-  .kontakt-bild { width: clamp(150px, min(13vw, 24vh), 230px); }
+.kontakt-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; max-width: none; max-height: none; }
+@media (min-width: 700px) {
+  .kontakt-raster { grid-template-columns: 5fr 6fr; grid-template-areas: "bild kopf" "bild form"; grid-template-rows: auto 1fr;
+    column-gap: clamp(36px, 5vw, 96px); row-gap: clamp(28px, 4.4vh, 52px); align-items: stretch; }
+  .kontakt-kopf { align-self: start; }
+  .kontakt-bild { position: relative; aspect-ratio: auto; height: 100%; min-height: 420px; }
+  .kontakt-bild img { position: absolute; inset: 0; }
+  .kontakt-titel { font-size: clamp(44px, min(5.6vw, 9.6vh), 120px); }
+  .formular { align-self: end; }
 }
-.formular { position: relative; display: grid; gap: 30px; }
+@media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
+  .kontakt { min-height: min(100svh, 1000px); display: grid; align-items: center; padding-block: clamp(64px, 8vh, 150px); }
+  .kontakt-feld { height: 62%; }
+}
+.formular { grid-area: form; position: relative; display: grid; gap: 30px; }
 .feld { display: grid; gap: 8px; }
 .feld label { font-size: 17px; font-weight: 600; color: #FFFFFF; letter-spacing: .005em; }
+.feld-kopf { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; }
+.feld-hinweis { font-size: 15px; font-weight: 400; color: #FFFFFF; letter-spacing: .01em; }   
 .feld input, .feld textarea { font: inherit; font-size: 19px; font-weight: 500; color: #FFFFFF; background: transparent; border: 0; border-radius: 0;
   padding: 10px 0 12px; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .6); transition: box-shadow .4s var(--kurve-aus); resize: vertical; caret-color: #FFFFFF; }
 .feld textarea { min-height: 112px; line-height: 1.5; }

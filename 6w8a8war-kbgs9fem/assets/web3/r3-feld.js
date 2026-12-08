@@ -36,8 +36,6 @@
                   neigung: .3, amplitude: .62, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 },
     zahlen:     { n: 21, staerke: 1, deckkraft: .7, x: .15, y: .54, b: 1.5, h: 1.06, xs: .5, ys: .5, bs: 1.6, hs: 1.05,
                   neigung: .3, amplitude: 1.96, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 },
-    warum:      { n: 18, staerke: 1, deckkraft: .8, x: .5, y: .5, b: 1, h: .98, xs: .5, ys: .5, bs: 1, hs: .98,
-                  neigung: 0, amplitude: .8, wellenlaenge: 1.2, bewegung: .1, tempo: .5, maus: 0 },
     kontakt:    { n: 21, staerke: 1, deckkraft: .7, x: .74, y: 1, b: 1, h: .95, xs: .71, ys: 1, bs: 1, hs: .95,
                   neigung: .3, amplitude: .66, wellenlaenge: 1, bewegung: .2, tempo: .7, maus: .8 }
   };
@@ -52,8 +50,8 @@
   const MAUS = { sx: 130, sc: 240, sy: 92, sv: 150, A: 62, Emax: 1.2, feder: 120, abstand: 18, spur: 1, heilen: .45, wachsen: .08, spurMax: 24 };
   let tempo = 0, schub = 0;
   const buehne = { ziel: 0, p: 0, v: 0 };
-  const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, luecke: 160, breite: 900, raus: 900, pe: 0 };
-  const AUF = { offen: [.7, 1.8], ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, feld: [.3, 1.05], koralle: [.46, 1.3], luecke: [.72, 1.38] };
+  const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, raus: 900, pe: 0 };
+  const AUF = { ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, feld: [.3, 1.05], koralle: [.46, 1.3] };
   const DICKE = .062, DICKE_MIN = 1.3, DICKE_MAX = 3.6;
   const felder = [...document.querySelectorAll("canvas[data-feld]")].map((c, i) => {
     const art = c.dataset.feld, bereich = c.dataset.bereich;
@@ -138,7 +136,7 @@
     const x0 = Math.min(o.cx - o.bw / 2, -schritt), x1 = Math.max(o.cx + o.bw / 2, F.w + schritt);
     const xa = x0 - schritt, nS = Math.ceil((x1 + schritt - xa) / schritt) + 2;
     const P = k.maus > 0 ? mausPunkte(F) : null, E = P ? mausFeld(F, P, xa, schritt, nS) : null, C = F.mC;
-    const st = Math.max(1, k.maus * .9), sy = MAUS.sy * d * st, sv2 = (MAUS.sv * d * st) ** 2, A = MAUS.A * d * k.maus, L = o.luecke;
+    const st = Math.max(1, k.maus * .9), sy = MAUS.sy * d * st, sv2 = (MAUS.sv * d * st) ** 2, A = MAUS.A * d * k.maus;
     if (!F.pts || F.pts.length < nS * 2) F.pts = new Float64Array(nS * 2 + 128);
     const pts = F.pts;
     const abstand = o.spread * o.bh / Math.max(1, n - 1);
@@ -151,12 +149,10 @@
       x.globalAlpha = alpha;
       const [ca, cb] = o.farbe(v), g = x.createLinearGradient(x0, 0, x1, 0);
       g.addColorStop(0, rgb(ca)); g.addColorStop(1, rgb(cb)); x.strokeStyle = g; x.beginPath();
-      const seite = v < .5 ? -1 : 1, rueck = L ? seite * L.G * (1 - .3 * Math.abs(2 * v - 1)) : 0;
       let m = 0;
       for (let j = 0; j < nS; j++) {
         const px = xa + j * schritt, u = (px - o.cx) / o.bh;
-        let y0 = o.cy + ((v - .5) * o.spread + o.amp * welle(u, v, t, k, o.extra || 0) + u * o.neig) * o.bh;
-        if (L) { const r = (px - L.mitte) / L.r, r2 = r * r; y0 += rueck / (1 + r2 * r2 * r2); }
+        const y0 = o.cy + ((v - .5) * o.spread + o.amp * welle(u, v, t, k, o.extra || 0) + u * o.neig) * o.bh;
         let yy = y0;
         if (E && E[j] > 1e-5) { const dy = y0 - C[j]; yy += A * E[j] * Math.tanh(dy / sy) * Math.exp(-dy * dy / sv2); }
         pts[2 * m] = px; pts[2 * m + 1] = yy; m++;
@@ -165,39 +161,6 @@
       x.moveTo(pts[0], pts[1]);
       for (let j = 1; j < m - 1; j++) x.quadraticCurveTo(pts[2 * j], pts[2 * j + 1], (pts[2 * j] + pts[2 * j + 2]) / 2, (pts[2 * j + 1] + pts[2 * j + 3]) / 2);
       x.lineTo(pts[2 * m - 2], pts[2 * m - 1]);
-      x.stroke();
-    }
-    x.globalAlpha = 1;
-  };
-  const WARUM = { innen: .55, phase: .2, gerade: .07 + .03, wander: .04, stau: .45 };
-  const linienWarum = (F, o, t) => {
-    const { x, d, w } = F, k = K(F), n = Math.max(2, Math.round(k.n)), schritt = Math.max(3, 4 * d), M = o.M;
-    const J = (n - 1) / 2, abstand = o.spread * o.bh / Math.max(1, n - 1), aussen = Math.max(1e-3, J * abstand);
-    const f = 1 / Math.max(.2, k.wellenlaenge), wa = klemm(.1 + k.bewegung, 0, .6), ampE = k.amplitude * o.bh;
-    const taper = j => WARUM.innen + (1 - WARUM.innen) * j / Math.max(.5, J);
-    const lw = klemm(abstand * DICKE, DICKE_MIN * d, DICKE_MAX * d) * k.staerke;
-    const R = M.hb + Math.max(80 * d, w * .12) + 1.2 * Math.max(0, F.h - w), bump = dx => { const r = dx / R, r2 = r * r; return 1 / (1 + r2 * r2 * r2); }, be = bump(M.hb);
-    const j0 = J - Math.floor(J), fall = j => 1 - WARUM.stau * j * abstand / aussen;
-    const ausschlag = ampE * 1.25 * taper(j0) * (WARUM.gerade + wa * WARUM.wander);
-    const G0 = Math.max(0, M.hh + M.rand + lw / 2 + ausschlag - j0 * abstand) / (be * fall(j0));
-    const wl = Math.min(o.bh, w * .75), xa = -2 * schritt, nS = Math.ceil((w + 4 * schritt) / schritt) + 1;
-    if (!F.pts || F.pts.length < nS * 2) F.pts = new Float64Array(nS * 2 + 128);
-    const pts = F.pts;
-    x.globalCompositeOperation = "source-over"; x.lineCap = x.lineJoin = "round"; x.lineWidth = lw; x.strokeStyle = "#FFFFFF";
-    for (let i = 0; i < n; i++) {
-      const c = i - J, sg = c < 0 ? -1 : 1, j = Math.abs(c), basis = j * abstand, fj = fall(j), tp = taper(j);
-      const alpha = F.zeigen * (1 - .3 * glatt(.6, 1, j / Math.max(.5, J))); if (alpha < .005) continue;
-      x.globalAlpha = alpha; x.beginPath();
-      for (let m = 0; m < nS; m++) {
-        const px = xa + m * schritt, dx = px - M.cx, u = dx / wl;
-        const gerade = .07 * Math.cos(3.4 * f * u) * Math.cos(.5 * t + WARUM.phase * j) + .03 * Math.cos(6.3 * f * u) * Math.sin(.37 * t - .25 * j + 1.1);
-        const wander = WARUM.wander * Math.sin(4.6 * f * u + .3 * t + .35 * j);
-        pts[2 * m] = px;
-        pts[2 * m + 1] = M.cy + sg * (basis + o.offen * G0 * bump(dx) * fj) + o.amp * ampE * tp * (sg * gerade + wa * wander) + o.neig * dx;
-      }
-      x.moveTo(pts[0], pts[1]);
-      for (let m = 1; m < nS - 1; m++) x.quadraticCurveTo(pts[2 * m], pts[2 * m + 1], (pts[2 * m] + pts[2 * m + 2]) / 2, (pts[2 * m + 1] + pts[2 * m + 3]) / 2);
-      x.lineTo(pts[2 * nS - 2], pts[2 * nS - 1]);
       x.stroke();
     }
     x.globalAlpha = 1;
@@ -245,30 +208,17 @@
     const breite = rs.length ? Math.max(...rs.map(r => r.width)) : heroUnter.offsetWidth;
     heroMass.text = { x0: tx, y0: ty, x1: tx + breite, y1: ty + heroUnter.offsetHeight };
     felder.forEach(F => { F.gemalt = false; }); };
-  const warumFeld = document.querySelector('canvas[data-feld="warum"]'), haltungEl = document.querySelector(".haltung");
-  const warumMass = { ok: false, cx: 0, cy: 0, hb: 0, hh: 0, rand: 0 };
-  const warumMessen = () => { if (!warumFeld || !warumFeld.offsetHeight) return;
-    const c = warumFeld.getBoundingClientRect(), u = document.querySelector(".warum-ueber").getBoundingClientRect();
-    let ks = [...haltungEl.querySelectorAll(".wm")].map(e => e.getBoundingClientRect());
-    if (!ks.length) { const rg = document.createRange(); rg.selectNodeContents(haltungEl); ks = [...rg.getClientRects()]; }
-    ks = ks.filter(q => q.width > 1); if (!ks.length) return;
-    const l = Math.min(u.left, ...ks.map(q => q.left)), r = Math.max(u.right, ...ks.map(q => q.right));
-    const o = Math.min(u.top, ...ks.map(q => q.top)), un = Math.max(...ks.map(q => q.bottom));
-    warumMass.cx = (l + r) / 2 - c.left; warumMass.cy = (o + un) / 2 - c.top; warumMass.hb = (r - l) / 2; warumMass.hh = (un - o) / 2;
-    warumMass.rand = Math.max(22, c.height * .03); warumMass.ok = true;
-    felder.forEach(F => { if (F.art === "warum") F.gemalt = false; }); };
-  addEventListener("resize", warumMessen); addEventListener("load", warumMessen); document.fonts && document.fonts.ready.then(warumMessen);
+  const heroBand = (F, s, B, k) => { const { w, h } = F, m = glatt(AUF.feld[0], AUF.feld[1], s);
+    return { m, cx: w * lerp(B.x, .5, m), cy: h * lerp(B.y, .5, m), bw: w, bh: h * lerp(B.h, .98, m), spread: lerp(1.3, 1.06, m),
+      neig: lerp(k.neigung, .03, m), amp: (1 + .4 * schub) * lerp(1, .75, m), extra: .3 * schub }; };
   heroMessen(); addEventListener("resize", heroMessen); addEventListener("load", heroMessen); document.fonts && document.fonts.ready.then(heroMessen);
   const zeichnen = (F, t) => {
     const { x, w, h } = F;
     x.clearRect(0, 0, w, h);
     const k = K(F), B = boxVon(F);
     if (F.art === "hero") {
-      const s = bewegt ? auftakt.p * auftakt.sch : 0, m = glatt(AUF.feld[0], AUF.feld[1], s), o = sinus((s - AUF.offen[0]) / (AUF.offen[1] - AUF.offen[0]));
-      const b = { cx: w * lerp(B.x, .5, m), cy: h * lerp(B.y, .5, m), bw: w, bh: h * lerp(B.h, .98, m) };
-      const luecke = o > 0 ? { G: auftakt.luecke * F.d * o, mitte: w / 2, r: auftakt.breite * F.d / 2 + w * .12 } : null;
-      linien(F, { ...b, spread: lerp(1.3, 1.06, m), neig: lerp(k.neigung, .03, m), amp: (1 + .4 * schub) * lerp(1, .75, m), extra: .3 * schub,
-        farbe: v => enden(BLAU, lerp(v, .4 + .6 * v, m)), luecke, kante: true }, t);
+      const s = bewegt ? auftakt.p * auftakt.sch : 0, g = heroBand(F, s, B, k);
+      linien(F, { ...g, farbe: v => enden(BLAU, lerp(v, .4 + .6 * v, g.m)), kante: true }, t);
       kopfSchutz(F, heroMass.kopf, bewegt ? auftakt.pe * auftakt.raus : 0);
       textSchutz(F, heroMass.text, 1 - glatt(.046, .368, s));
     } else if (F.art === "anschnitt") {
@@ -276,9 +226,8 @@
       linien(F, { ...b, spread: 1.3, neig: k.neigung, amp: 1 + .35 * schub, extra: .3 * schub, farbe: v => enden(F.weiss ? WEISS : F.hell ? HELL : BLAU, v) }, t);
       maskieren(F, wolke(F, b));
     } else if (F.art === "warum") {
-      const s = bewegt ? auftakt.p * auftakt.sch : 9, o = sinus((s - AUF.luecke[0]) / (AUF.luecke[1] - AUF.luecke[0])), M = warumMass, d = F.d;
-      const Md = M.ok ? { cx: M.cx * d, cy: M.cy * d, hb: M.hb * d, hh: M.hh * d, rand: M.rand * d } : { cx: w / 2, cy: h / 2, hb: w * .4, hh: h * .2, rand: 22 * d };
-      linienWarum(F, { bh: h * B.h, spread: 1.06, neig: k.neigung, amp: 1 + .25 * schub, offen: o, M: Md }, t);
+      const s = bewegt ? auftakt.p * auftakt.sch : 9;
+      linien(F, { ...heroBand(F, s, B, k), farbe: v => enden(WEISS, v) }, bewegt && heroF ? heroF.t : t);
     } else if (F.art === "buehne") {
       const st = bewegt ? buehne.p : .22, z = buehnenZustand(st), m = Math.min(w, h * 1.08), cx = w * (B.x - .04 * st), cy = h * B.y;
       linien(F, { cx, cy, bw: m * 1.5 * B.b, bh: m * B.h, spread: z.spread, neig: k.neigung, amp: z.amp * (1 + .35 * schub), extra: z.extra + .3 * schub, farbe: z.farbe }, t);
@@ -455,7 +404,7 @@
     nachWelt = still;
     io.disconnect(); felder.forEach(F => { F.sicht = true; });
     if (imRahmen) addEventListener("message", () => setTimeout(still, 0));
-    warumMessen(); karten(); zuegeStart(null);
+    karten(); zuegeStart(null);
     const belegt = () => navR.classList.toggle("belegt", scrollY > 30);
     addEventListener("scroll", belegt, { passive: true }); belegt();
     formular(); return;
@@ -479,7 +428,7 @@
   gsap.ticker.add(schleife);
   const auftaktEl = document.getElementById("auftakt");
   const heroAuf = [...document.querySelectorAll(".hero-auf")], warumUeber = document.querySelector(".warum-ueber");
-  const warumInhalt = document.querySelector(".warum-inhalt"), heroSek = document.querySelector(".hero");
+  const heroSek = document.querySelector(".hero");
   const person = document.querySelector(".hero-person");
   const auftaktFeld = document.querySelector(".auftakt-feld"); let letztesAus = "", letzteKoralle = "";
   const warumFlaeche = document.querySelector(".warum-flaeche");
@@ -487,10 +436,6 @@
     auftakt.raus = innerWidth - person.offsetLeft + 24;
     auftakt.top = auftaktEl.getBoundingClientRect().top + scrollY;
     auftakt.lauf = Math.max(1, auftaktEl.offsetHeight - innerHeight); auftakt.sch = auftakt.lauf / innerHeight;
-    const r = warumInhalt.getBoundingClientRect(), hl = document.querySelector(".haltung").getBoundingClientRect();
-    auftakt.luecke = (hl.bottom - r.top) / 2 + 26 + innerHeight * .07;
-    auftakt.breite = Math.min(innerWidth * .94, hl.width + innerWidth * .08);
-    warumMessen();
   };
   messen(); addEventListener("resize", messen); ScrollTrigger.addEventListener("refresh", messen);
   nachWelt = () => { ScrollTrigger.refresh(); messen(); };
@@ -548,6 +493,7 @@
   cfgOderZeit.then(() => gsap.to(heroF, { zeigen: 1, duration: 2.2, ease: "power2.out" }));
   if (scrollY > 40) tl.progress(1);
   mausAn(heroF, document.querySelector(".auftakt-klebt"));
+  mausAn(feldVon("warum")[0], document.querySelector(".auftakt-klebt"));
   mausAn(feldVon("buehne")[0], document.querySelector(".ansatz-klebt"));
   feldVon("anschnitt").forEach(F => mausAn(F, F.c.closest("section")));
   document.querySelectorAll("[data-zeilen]").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 88%", once: true,

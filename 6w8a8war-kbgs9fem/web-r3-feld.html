@@ -61,7 +61,7 @@
       </section>
 
       <section class="warum" id="warum" aria-labelledby="warum-titel">
-        <div class="warum-flaeche" aria-hidden="true"><canvas data-feld="warum" data-bereich="warum" data-weiss></canvas></div>
+        <div class="warum-flaeche" aria-hidden="true"><canvas data-feld="warum" data-bereich="hero" data-weiss></canvas></div>
         <div class="rahmen warum-inhalt">
           <h2 class="ueberzeile warum-ueber" id="warum-titel">Warum</h2>
           <p class="haltung">Die Leistung ist nicht das Ziel, sondern ein Nebenprodukt aus der Freude.</p>
@@ -243,11 +243,8 @@
       <div class="kontakt-kopf">
         <p class="ueberzeile" data-auf>Kontakt</p>
         <h2 id="kontakt-titel" class="titel kontakt-titel" data-zeilen><span class="zl"><span>Was beschäftigt</span></span> <span class="zl"><span>dich gerade?</span></span></h2>
-        <div class="kontakt-brief" data-auf>
-          <figure class="kontakt-bild"><img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera"></figure>
-          <p class="kontakt-text">Ein paar Zeilen genügen.</p>
-        </div>
       </div>
+      <figure class="kontakt-bild" data-auf><img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera"></figure>
       <form class="formular" id="formular" novalidate data-auf>
         <div class="feld">
           <label for="f-name">Name</label>
@@ -260,8 +257,8 @@
           <p class="fehler" id="f-email-fehler" aria-live="polite"></p>
         </div>
         <div class="feld">
-          <label for="f-anliegen">Worum geht es?</label>
-          <textarea id="f-anliegen" name="anliegen" rows="4" placeholder="Ein Team, eine Bühne oder du selbst"></textarea>
+          <p class="feld-kopf"><label for="f-anliegen">Worum geht es?</label> <span class="feld-hinweis" id="f-anliegen-hinweis">Ein paar Zeilen genügen.</span></p>
+          <textarea id="f-anliegen" name="anliegen" rows="4" placeholder="Ein Team, eine Bühne oder du selbst" aria-describedby="f-anliegen-hinweis"></textarea>
         </div>
         <p class="senden"><button class="knopf weiss magnet" type="submit"><span>Nachricht senden</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></button></p>
         <div class="danke" role="status" tabindex="-1">

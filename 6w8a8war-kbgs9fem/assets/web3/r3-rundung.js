@@ -70,6 +70,20 @@
     const cx = W - Rm * (mqBreit.matches ? .12 : .22), cy = Hh - Rm * (mqBreit.matches ? .1 : .2);
     return { cx, cy: cy + (1 - auf) * Rm * 1.4, Rm };
   };
+  const MIN_FORM = .8 * (1 - FORM.reduce((a, f) => a + f[1], 0) * (1.86 + .95));
+  const vollLage = (W, Hh) => { const cx = W * .6, cy = Hh * .5;
+    return { cx, cy, Rm: Math.hypot(Math.max(cx, W - cx), Math.max(cy, Hh - cy)) / MIN_FORM * 1.04 }; };
+  const randLage = (W, Hh, A) => {
+    const breit = mqBreit.matches;
+    let Rm = breit ? Math.min(Hh * .27, W * .2) : Math.min(W * .4, Hh * .2);
+    const unten = A ? (breit ? A.pf : A.kopf) - 28 : Hh * .8;
+    Rm = Math.max(40, Math.min(Rm, unten / 1.6));
+    const cy = Math.min(Hh * .42, unten - Rm * 1.2);
+    let cx = W - Rm * (breit ? .12 : -.05);
+    if (breit && A) cx = Math.max(cx, A.rechts + 48 + Rm * 1.2);
+    return { cx, cy, Rm };
+  };
+  const mische = (a, b, t) => ({ cx: lerp(a.cx, b.cx, t), cy: lerp(a.cy, b.cy, t), Rm: a.Rm * Math.pow(b.Rm / a.Rm, t) });
   const woerter = el => {
     const teile = [];
     [...el.childNodes].forEach(n => {
@@ -204,14 +218,27 @@
     else if ((e.direction === -1 || y < 180) && navWeg) { navWeg = false; gsap.to(navR, { yPercent: 0, duration: .55, ease: "power3.out" }); }
   });
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-  const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, raus: 900 };
-  const AUF = { ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, rund: [.46, 1.3] };
+  const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.75, raus: 900, A: null };
+  const AUF = { raus: [.02, .46], wachs: [.46, 1.2], satz: 1.24, staffel: .55, wort: .38, weg: [2.34, 2.62], zurueck: [2.62, 3.55], anker: 2.25 };
   const feder = (o, kf, dt, z = .98) => { const c = 2 * Math.sqrt(kf) * z; o.v += ((o.ziel - o.p) * kf - o.v * c) * dt; o.p += o.v * dt;
     if (Math.abs(o.ziel - o.p) < 1e-4 && Math.abs(o.v) < 1e-4) { o.p = o.ziel; o.v = 0; } };
   const auftaktEl = document.getElementById("auftakt");
-  const heroAuf = [...document.querySelectorAll(".hero-auf")], warumUeber = document.querySelector(".warum-ueber");
+  const heroAuf = [...document.querySelectorAll(".hero-auf")];
   const heroSek = document.querySelector(".hero");
+  const ansatzEl = document.getElementById("ansatz"), ansatzKopf = ansatzEl.querySelector(".ansatz-kopf"),
+    ansatzTitel = ansatzEl.querySelector(".titel"), pfeilerEl = ansatzEl.querySelector(".pfeiler");
+  const ansatzMessen = () => {
+    const a = ansatzEl.getBoundingClientRect(), k = ansatzKopf.getBoundingClientRect(), pf = pfeilerEl.getBoundingClientRect();
+    const rechts = Math.max(k.left, ...[...ansatzTitel.querySelectorAll(".zl > span")].flatMap(q => {
+      const r = document.createRange(); r.selectNodeContents(q); return [...r.getClientRects()].map(c => c.right); }));
+    const kopfOff = k.top - a.top, mitteOff = (k.top + k.bottom) / 2 - a.top, pfOff = pf.top - a.top;
+    const ueber = Math.max(0, Math.round(innerHeight * (1 - (mqBreit.matches ? .5 : .58)) + mitteOff));
+    ansatzEl.style.setProperty("--ansatz-ueber", `${ueber}px`);
+    const y0 = innerHeight - ueber;
+    auftakt.A = { kopf: y0 + kopfOff, pf: y0 + pfOff, rechts };
+  };
   const messen = () => {
+    ansatzMessen();
     auftakt.raus = innerWidth - person.offsetLeft + 24;
     auftakt.top = auftaktEl.getBoundingClientRect().top + scrollY;
     auftakt.lauf = Math.max(1, auftaktEl.offsetHeight - innerHeight); auftakt.sch = auftakt.lauf / innerHeight;
@@ -221,10 +248,11 @@
   nachWelt = () => { ScrollTrigger.refresh(); messen(); };
   const rAuftakt = rundVon("auftakt"), rKontakt = rundVon("kontakt");
   const intro = { p: 0 };
+  let tl = null;
   const kontaktAuf = { ziel: 0, p: 0, v: 0 };
   ScrollTrigger.create({ trigger: ".kontakt", start: "top bottom", end: "top 25%",
     onUpdate: s => { kontaktAuf.ziel = s.progress; }, onRefresh: s => { kontaktAuf.ziel = s.progress; } });
-  let geladen = false, letzteAuf = "";
+  let geladen = false, letzteAuf = "", satzNeig = 0;
   const setze = (el, wert) => { if (el._t !== wert) { el.style.transform = wert; el._t = wert; } };
   let letzt = performance.now();
   const schritt = () => {
@@ -234,23 +262,29 @@
     tempo *= Math.exp(-dt * 4);
     feder(auftakt, 60, dt, 1); feder(kontaktAuf, 40, dt, 1);
     auftakt.ziel = klemm((lenis.scroll - auftakt.top) / auftakt.lauf);
-    const s = auftakt.p * auftakt.sch, pe = sinus((s - .02) / .44);
+    const s = auftakt.p * auftakt.sch, pe = sinus((s - AUF.raus[0]) / (AUF.raus[1] - AUF.raus[0]));
+    if (!geladen && s > .03 && tl) tl.progress(1);
+    setze(person, `translate3d(${(pe * auftakt.raus).toFixed(1)}px,0,0)`);
+    heroSek.style.visibility = s > .69 ? "hidden" : "";
     if (geladen) {
       heroW.forEach((wm, i) => { const t = aus3((s - .0575 - i * .0276) / .3), wa = wm.firstChild, o = (1 - glatt(.2, .62, t)).toFixed(3);
         setze(wa, `translate3d(0,${(-140 * t).toFixed(2)}%,0)`); if (wa._o !== o) { wa.style.opacity = o; wa._o = o; } });
       const a = glatt(.046, .368, s), auf = `${(1 - a).toFixed(3)}|${(-a * 40).toFixed(1)}`;
       if (auf !== letzteAuf) { letzteAuf = auf; heroAuf.forEach(el => { el.style.opacity = (1 - a).toFixed(3); el.style.transform = `translate3d(0,${(-a * 40).toFixed(1)}px,0)`; }); }
-      setze(person, `translate3d(${(pe * auftakt.raus).toFixed(1)}px,0,0)`);
-      heroSek.style.visibility = s > .69 ? "hidden" : "";
     }
-    warumUeber.style.opacity = glatt(AUF.ueber[0], AUF.ueber[1], s).toFixed(3);
-    const n = haltungW.length;
-    haltungW.forEach((wm, i) => { const t = sinusAus((s - AUF.satz - i / n * AUF.staffel) / AUF.wort); setze(wm.firstChild, `translate3d(0,${(140 * (1 - t)).toFixed(2)}%,0)`); });
+    const n = haltungW.length, wegT = (AUF.weg[1] - AUF.weg[0]);
+    haltungW.forEach((wm, i) => { const t = sinusAus((s - AUF.satz - i / n * AUF.staffel) / AUF.wort);
+      const u = sinus((s - AUF.weg[0] - i / n * wegT * .45) / (wegT * .55));
+      setze(wm.firstChild, `translate3d(0,${(140 * (1 - t) - 150 * u).toFixed(2)}%,0)`); });
+    const nz = -klemm(tempo / 40, -1, 1) * 4; satzNeig += (nz - satzNeig) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(satzNeig) < .005) satzNeig = 0;
+    setze(haltungEl, satzNeig ? `skewX(${satzNeig.toFixed(2)}deg)` : "none");
     if (rAuftakt && rAuftakt.cw) {
-      const B = M.bild, hub = B ? (1 - intro.p) * (B.h * .4 * 1.15 + rAuftakt.ch - (B.t + B.h * .9)) : 0;
-      const hl = heroLage((geladen ? pe : 0) * auftakt.raus, hub), wl = warumLage(rAuftakt.cw, rAuftakt.ch, M.text);
-      const m = sinus((s - AUF.rund[0]) / (AUF.rund[1] - AUF.rund[0]));
-      rAuftakt.lage = hl && m < 1 ? { cx: lerp(hl.cx, wl.cx, m), cy: lerp(hl.cy, wl.cy, m), Rm: lerp(hl.Rm, wl.Rm, m) } : wl;
+      const W = rAuftakt.cw, Hh = rAuftakt.ch;
+      const B = M.bild, hub = B ? (1 - intro.p) * (B.h * .4 * 1.15 + Hh - (B.t + B.h * .9)) : 0;
+      const hl = heroLage(pe * auftakt.raus, hub), vl = vollLage(W, Hh), rl = randLage(W, Hh, auftakt.A);
+      const g = sinus((s - AUF.wachs[0]) / (AUF.wachs[1] - AUF.wachs[0])), z = sinus((s - AUF.zurueck[0]) / (AUF.zurueck[1] - AUF.zurueck[0]));
+      rAuftakt.lage = z > 0 ? mische(vl, rl, z) : hl ? (g > 0 ? mische(hl, vl, g) : hl) : vl;
     }
     if (rKontakt && rKontakt.cw) rKontakt.lage = kontaktLage(rKontakt.cw, rKontakt.ch, kontaktAuf.p);
     const t = jetzt / 1000;
@@ -273,7 +307,7 @@
     { y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: .07, delay: .15, clearProps: "transform" });
   gsap.fromTo(navBreit ? ".nav-kontakt-li" : ".kopf-kontakt", { x: 46, opacity: 0, scale: .86 },
     { x: 0, opacity: 1, scale: 1, duration: 1.25, ease: "back.out(1.7)", delay: .62, clearProps: "transform" });
-  const tl = gsap.timeline({ delay: .2, onComplete: () => { heroAuf.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); geladen = true; } });
+  tl = gsap.timeline({ delay: .2, onComplete: () => { heroAuf.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); geladen = true; } });
   tl.fromTo(".hero-person img", { opacity: 0, yPercent: 8 }, { opacity: 1, yPercent: 0, duration: 1.8, ease: "expo.out" }, 0)
     .to(intro, { p: 1, duration: 2.2, ease: "expo.out" }, .1)
     .to(".hero-titel .we", { y: 0, yPercent: 0, duration: 1.4, ease: "expo.out", stagger: .07 }, .25)

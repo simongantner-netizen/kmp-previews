@@ -17,7 +17,8 @@
   let tempo = 0, schub = 0;
   const buehne = { ziel: 0, p: 0, v: 0 };
   const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, raus: 900, pe: 0 };
-  const AUF = { ueber: [1.25, 1.65], satz: 1.4, staffel: .85, wort: .4, anker: 2.62, ecke: [.12, .58], seite: [.4, 1.3] };
+  const AUF = { ueber: [1.45, 1.85], satz: 1.6, staffel: .85, wort: .4, anker: 2.84, ecke: [.12, .58], seite: [.4, 1.05],
+    voll: [.72, 1.5], leer: [3.12, 3.72] };
   const feder = (o, kf, dt, z = .98) => { const c = 2 * Math.sqrt(kf) * z; o.v += ((o.ziel - o.p) * kf - o.v * c) * dt; o.p += o.v * dt;
     if (Math.abs(o.ziel - o.p) < 1e-4 && Math.abs(o.v) < 1e-4) { o.p = o.ziel; o.v = 0; } };
   const atem = t => { const p = ((t % 10) + 10) % 10 / 10;
@@ -26,15 +27,17 @@
   const RAD = Math.PI / 180;
   const STANDARD = {
     kopf: { form: "rund", breit: { ax: .68, ay: 1, rx: 1.01, ry: .7 }, schmal: { ax: 0, ay: 1, rx: .9, ry: .36 },
-      voll: .15, weiss: 1, weich: .85, deckkraft: 1, atem: .26, wandern: .04, kippen: 6, phase: 0 },
+      voll: .15, weiss: 1, weich: .85, deckkraft: 1, atem: .32, wandern: .08, kippen: 8, verformen: .16, phase: 0 },
     warum: { form: "rund", breit: { ax: 0, ay: .55, rx: 1.03, ry: .668, tiefe: .3 }, schmal: { ax: 1, ay: .76, rx: .8, ry: .26, tiefe: .3 },
-      voll: .284, weiss: .866, weich: .51, deckkraft: 1, atem: .19, wandern: .08, kippen: 5, phase: 3 },
+      voll: .284, weiss: .866, weich: .51, deckkraft: 1, atem: .27, wandern: .14, kippen: 9, verformen: .26, phase: 3 },
     ansatz: { form: "gerade", breit: { ax: 0, ay: 1, tiefe: .64 }, schmal: { ax: 0, ay: 1, tiefe: .4 },
-      voll: 0, weiss: 1, weich: .5, deckkraft: 1, atem: .2, wandern: .1, kippen: 0, phase: 3.4 },
+      voll: 0, weiss: 1, weich: .5, deckkraft: 1, atem: .28, wandern: .16, kippen: 0, verformen: .24, phase: 3.4 },
     angebot: { form: "rund", breit: { ax: 0, ay: 1, rx: 1.15, ry: .95 }, schmal: { ax: 0, ay: 1, rx: 1.2, ry: .9 },
-      voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .14, wandern: .03, kippen: 3, phase: 2 },
+      voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .2, wandern: .06, kippen: 5, verformen: .18, phase: 2 },
+    ueber: { form: "gerade", breit: { ax: 0, ay: .5, tiefe: .66 }, schmal: { ax: .5, ay: 0, tiefe: .64 },
+      voll: .6, weiss: 1, weich: .85, deckkraft: 1, atem: .08, wandern: .04, kippen: 3, verformen: .12, phase: 4.2 },
     kontakt: { form: "gerade", breit: { ax: .5, ay: 1, tiefe: .64 }, schmal: { ax: .5, ay: 1, tiefe: .24 },
-      voll: .17, weiss: 1, weich: .85, deckkraft: 1, atem: .22, wandern: .12, kippen: 2.4, phase: 1 }
+      voll: .17, weiss: 1, weich: .85, deckkraft: 1, atem: .3, wandern: .14, kippen: 2.4, verformen: .1, phase: 1 }
   };
   const NAMEN = Object.keys(STANDARD);
   const klon = o => JSON.parse(JSON.stringify(o));
@@ -94,48 +97,85 @@
         st.top = (r.ny < 0 ? -g.O : ch - g.T).toFixed(1) + "px"; st.transformOrigin = `${(g.ax - start).toFixed(1)}px ${(r.ny < 0 ? g.O : g.T).toFixed(1)}px`; }
     }
     v.g = g; v.t = "";
-    v.c.classList.toggle("auslauf", v.name !== "angebot" && (!!r.nx && !r.ny || !bewegt && v.name !== "kontakt"));
-    v.grenze = 1; v.grenze = kopfschutz(v);
+    v.c.classList.toggle("auslauf", v.name !== "angebot" && v.name !== "ueber" && (!!r.nx && !r.ny || !bewegt && v.name !== "kontakt"));
+    if (v.zw) { v.zw.style.cssText = st.cssText; v.zc.classList.toggle("auslauf", v.c.classList.contains("auslauf")); }
+    v.grenze = 1; v.grenze = kopfschutz(v); v.grenze = schriftschutz(v); v.vollSkala = 0;
   }
-  const haltungAus = (v, a, kf, wf, ua, ein, skala = 1) => {
-    const c = v.cfg, g = v.g, raus = 1 - klemm(ein);
+  const haltungAus = (v, a, kf, wf, ua, ein, skala = 1, fa = 0, fs = 0) => {
+    const c = v.cfg, g = v.g, raus = 1 - klemm(ein), F = (c.verformen || 0) * (1 + .3 * ua);
     const s = (1 - c.atem * (1 - a)) * skala * (1 + .05 * ua) * v.grenze, kipp = c.kippen * kf, w = c.wandern * wf;
+    const sk = Math.atan(F * fs * (g.gerade ? .5 : .9)) / RAD;
     if (!g.gerade) {
       let tx = 0, ty = 0;
       if (g.nx && !g.ny) ty = w * g.ch; else tx = w * g.cw;
-      tx += g.nx * raus * g.Rx * 1.08; ty += g.ny * raus * g.Ry * 1.08;
-      return { tx, ty, kipp, sx: s, sy: s };
+      const hin = 1.08 * (1 + F) * 1.05;
+      tx += g.nx * raus * g.Rx * hin; ty += g.ny * raus * g.Ry * hin;
+      const entlang = 1 + F * fa, tiefe = 1 - .5 * F * fa, langX = !(g.nx && !g.ny);
+      return { tx, ty, kipp, sx: s * (langX ? entlang : tiefe), sy: s * (langX ? tiefe : entlang), sk, skx: !!g.ny };
     }
-    const sn = s * (1 + w), tief = g.T * 1.12 * (1 + Math.abs(c.wandern)) + Math.abs(Math.sin(c.kippen * 1.2 * RAD)) * (g.nx ? g.ch : g.cw) * .8;
-    return { tx: g.nx * raus * tief, ty: g.ny * raus * tief, kipp, sx: g.nx ? sn : 1, sy: g.nx ? 1 : sn };
+    const sn = s * (1 + w) * (1 + .3 * F * fa), quer = g.nx ? g.ch : g.cw;
+    const tief = g.T * 1.12 * (1 + Math.abs(c.wandern)) * (1 + .3 * F) + (Math.abs(Math.sin(c.kippen * 1.2 * RAD)) + F * .7) * quer * .8;
+    return { tx: g.nx * raus * tief, ty: g.ny * raus * tief, kipp, sx: g.nx ? sn : 1, sy: g.nx ? 1 : sn, sk, skx: !!g.nx };
   };
   function verlaufHaltung(v, t, z) {
     const c = v.cfg, ruhig = !!z.ruhig, u = ruhig ? 0 : klemm(z.u || 0, -1.3, 1.3);
     const a = z.a != null ? z.a : ruhig ? .6 : atem(t + c.phase);
     const kf = ruhig ? 0 : klemm(.8 * welle(t, 9 + c.phase % 4, c.phase) + .4 * u, -1.2, 1.2);
     const wf = ruhig ? 0 : welle(t, 13, c.phase * .7);
-    return haltungAus(v, a, kf, wf, Math.min(1, Math.abs(u)), z.ein, z.skala);
+    const fa = ruhig ? 0 : .65 * welle(t, 7.3, c.phase * 1.7) + .35 * welle(t, 3.7, c.phase * .9 + 1);
+    const fs = ruhig ? 0 : klemm(.7 * welle(t, 11.3, c.phase * 1.3 + 2) + .3 * welle(t, 5.1, c.phase) + .3 * u, -1.2, 1.2);
+    return haltungAus(v, a, kf, wf, Math.min(1, Math.abs(u)), z.ein, z.skala, fa, fs);
   }
-  const transformVon = p => `translate3d(${p.tx.toFixed(2)}px,${p.ty.toFixed(2)}px,0) rotate(${p.kipp.toFixed(3)}deg) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)})`;
+  const transformVon = p => `translate3d(${p.tx.toFixed(2)}px,${p.ty.toFixed(2)}px,0) rotate(${p.kipp.toFixed(3)}deg) ${p.skx ? "skewX" : "skewY"}(${p.sk.toFixed(3)}deg) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)})`;
   function verlaufZeichnen(v, t, z) {
     if (!v.g) return;
-    const w = z.ein <= .0005 ? "translate3d(0,0,0) scale(0)" : transformVon(verlaufHaltung(v, t, z));
-    if (v.t !== w) { v.i.style.transform = w; v.t = w; }
+    v.p = z.ein <= .0005 ? null : verlaufHaltung(v, t, z);
+    const w = v.p ? transformVon(v.p) : "translate3d(0,0,0) scale(0)";
+    if (v.t !== w) { v.i.style.transform = w; if (v.zw) v.zw.style.transform = w; v.t = w; }
   }
   function deckkraftBei(v, p, x, y) {
+    if (!p) return 0;
     const g = v.g, c = v.cfg, k = -p.kipp * RAD, dx = x - g.ax - p.tx, dy = y - g.ay - p.ty;
-    const lx = dx * Math.cos(k) - dy * Math.sin(k), ly = dx * Math.sin(k) + dy * Math.cos(k);
+    let lx = dx * Math.cos(k) - dy * Math.sin(k), ly = dx * Math.sin(k) + dy * Math.cos(k);
+    if (p.sk) { const tn = Math.tan(p.sk * RAD); if (p.skx) lx -= ly * tn; else ly -= lx * tn; }
     if (!g.gerade) return profil(c, Math.hypot(lx / (g.Rx * p.sx), ly / (g.Ry * p.sy))) * c.deckkraft;
     const innen = g.nx ? -g.nx * lx : -g.ny * ly, T = g.T * (g.nx ? p.sx : p.sy);
     return (innen <= 0 ? 1 : profil(c, innen / T)) * c.deckkraft;
   }
-  const aeusserste = v => { const o = []; [-1.2, 0, 1.2].forEach(kf => [-1, 0, 1].forEach(wf => o.push(haltungAus(v, 1, kf, wf, 1, 1)))); return o; };
+  const posen = (v, a, ua, skala = 1) => { const o = [];
+    [-1.2, 0, 1.2].forEach(kf => [-1, 0, 1].forEach(wf => [-1, -.5, 0, .5, 1].forEach(fa => [-1.2, -.6, 0, .6, 1.2].forEach(fs =>
+      o.push(haltungAus(v, a, kf, wf, ua, 1, skala, fa, fs)))))); return o; };
+  const aeusserste = v => posen(v, 1, 1);
+  function vollSkala(v) {
+    if (v.vollSkala) return v.vollSkala; if (!v.g) return 1;
+    const g = v.g, ecken = [[0, 0], [g.cw, 0], [0, g.ch], [g.cw, g.ch], [g.cw / 2, 0], [g.cw / 2, g.ch], [g.cw, g.ch / 2]];
+    const ruhe = [0, 1].flatMap(ua => posen(v, 0, ua));
+    const voll = sk => ruhe.every(p0 => { const p = { ...p0, sx: p0.sx * sk, sy: p0.sy * sk }; return ecken.every(([x, y]) => deckkraftBei(v, p, x, y) > .998); });
+    let lo = 1, hi = 2; while (!voll(hi) && hi < 64) hi *= 1.6;
+    for (let n = 0; n < 16; n++) { const m = (lo + hi) / 2; if (voll(m)) hi = m; else lo = m; }
+    return (v.vollSkala = hi * 1.02);
+  }
   function kopfschutz(v) {
     const pts = v.kopf ? v.kopf() : null; if (!pts || !pts.length || !v.g) return 1;
     const zuViel = gr => { v.grenze = gr; return aeusserste(v).some(p => pts.some(([x, y]) => deckkraftBei(v, p, x, y) > .015)); };
     if (!zuViel(1)) return 1;
     let lo = 0, hi = 1; for (let n = 0; n < 18; n++) { const m = (lo + hi) / 2; if (zuViel(m)) hi = m; else lo = m; }
     return lo;
+  }
+  const tiefste = (v, pts) => { if (!pts || !pts.length || !v.p) return 0; let m = 1;
+    for (const [x, y] of pts) { m = Math.min(m, deckkraftBei(v, v.p, x, y)); if (m <= 0) break; } return m; };
+  const schriftPunkte = (els, behaelter) => { const cr = behaelter.getBoundingClientRect(), o = [];
+    els.forEach(el => { if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+      for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) o.push([r.left - cr.left + r.width * i / 4, r.top - cr.top + r.height * j / 2]); });
+    return o; };
+  const warumEl = document.querySelector(".warum");
+  function schriftschutz(v) {
+    const pts = v.weiss ? v.weiss() : null, g0 = v.grenze; if (!pts || !pts.length || !v.g) return g0;
+    const zuWenig = gr => { v.grenze = gr; return [0, 1].some(ua => posen(v, 0, ua).some(p => pts.some(([x, y]) => deckkraftBei(v, p, x, y) < .95))); };
+    if (!zuWenig(g0)) return g0;
+    let lo = g0, hi = g0 * 1.5; while (zuWenig(hi) && hi < 8) { lo = hi; hi *= 1.5; }
+    for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2; if (zuWenig(m)) lo = m; else hi = m; }
+    return hi;
   }
   const gesicht = (bild, behaelter, fxs, fys) => () => {
     const b = bild(); if (!b) return null; const r = b.getBoundingClientRect(), cr = behaelter.getBoundingClientRect();
@@ -149,8 +189,12 @@
       const fl = fig.offsetLeft, ft = fig.offsetTop, fw = fig.offsetWidth, fh = fig.offsetHeight, o = [];
       [.02, .1, .18, .24, .33, .41].forEach(fy => [.22, .3, .4, .52, .64, .72, .8].forEach(fx => o.push([fl + fw * fx, ft + fh * fy]))); return o; } });
   }
-  if (behaelter("warum")) neuerVerlauf("warum", behaelter("warum"));
+  if (behaelter("warum")) { const c = behaelter("warum"), zc = document.createElement("div");
+    zc.className = "puls zwilling"; zc.setAttribute("aria-hidden", "true"); zc.append(document.createElement("i")); c.after(zc);
+    neuerVerlauf("warum", c, { zc, zw: zc.firstChild, m: -1 }); }
   if (behaelter("ansatz")) neuerVerlauf("ansatz", behaelter("ansatz"));
+  if (behaelter("ueber")) { const c = behaelter("ueber"), kopfEls = [...document.querySelectorAll(".ueber-kopf .ueberzeile, .ueber-kopf .zl")];
+    neuerVerlauf("ueber", c, { weiss: () => schriftPunkte(kopfEls, c) }); }
   if (behaelter("kontakt")) { const c = behaelter("kontakt");
     neuerVerlauf("kontakt", c, { kopf: gesicht(() => document.querySelector(".kontakt-bild"), c, [.15, .3, .5, .7, .85], [.12, .25, .4, .55, .7]) }); }
   const kartenV = [...document.querySelectorAll(".karte")].map(k => {
@@ -185,14 +229,24 @@
     feder(buehne, 90, dt); feder(auftakt, 60, dt, 1); feder(unruhe, 55, dt, .62);
     if (nachSchleife) nachSchleife(dt);
     const t = (jetzt - t0) / 1000, s = auftakt.p * auftakt.sch, u = unruhe.p;
+    const kor = sinus((s - AUF.voll[0]) / (AUF.voll[1] - AUF.voll[0])) * (1 - sinus((s - AUF.leer[0]) / (AUF.leer[1] - AUF.leer[0])));
     VL.forEach(v => {
+      let skala = 1;
       if (v.name === "kopf") v.ein.p = (WK.aktiv ? 1 : aus3((jetzt - eckeStart) / 2600)) * (1 - sinus((s - AUF.ecke[0]) / (AUF.ecke[1] - AUF.ecke[0])));
-      else if (v.name === "warum") v.ein.p = sinus((s - AUF.seite[0]) / (AUF.seite[1] - AUF.seite[0]));
+      else if (v.name === "warum") { v.ein.p = sinus((s - AUF.seite[0]) / (AUF.seite[1] - AUF.seite[0]));
+        skala = Math.pow(vollSkala(v), kor);
+        const m = sinusAus(kor / .45);
+        if (Math.abs(m - v.m) > .0005) { v.m = m; v.zc.style.opacity = m.toFixed(4); } }
       else { if (v.name === "ansatz") v.ein.ziel = Math.min(ansatzZiel.rein, 1 - ansatzZiel.raus);
         if (v.karte && WK.zwinge === "angebot" && v === kartenV[0]) v.ein.ziel = 1;
-        feder(v.ein, v.karte ? 46 : 64, dt, .9); }
+        feder(v.ein, v.karte ? 46 : 64, dt, .9);
+        if (v.name === "ansatz") skala = lerp(.86, 1, klemm(buehne.p)); }
       if (!v.sicht) return;
-      verlaufZeichnen(v, t, { ein: v.ein.p, u, a: tWerk, skala: v.name === "ansatz" ? lerp(.86, 1, klemm(buehne.p)) : 1 });
+      verlaufZeichnen(v, t, { ein: v.ein.p, u, a: tWerk, skala });
+      if (v.name === "warum" && (kor > 0 || warumEl.classList.contains("auf-koralle"))) {
+        const an = warumEl.classList.contains("auf-koralle"), q = tiefste(v, v.schrift);
+        if (!an && q > .97 || an && q < .93) warumEl.classList.toggle("auf-koralle", !an);
+      }
     });
   };
   const woerter = el => {
@@ -321,6 +375,7 @@
     auftakt.top = auftaktEl.getBoundingClientRect().top + scrollY;
     auftakt.lauf = Math.max(1, auftaktEl.offsetHeight - innerHeight); auftakt.sch = auftakt.lauf / innerHeight;
     alleBauen();
+    const wv = verlaufVon("warum"); if (wv) wv.schrift = schriftPunkte([...document.querySelectorAll(".haltung .wm"), warumUeber], wv.c);
   };
   messen(); addEventListener("resize", messen); ScrollTrigger.addEventListener("refresh", messen);
   nachWelt = () => { ScrollTrigger.refresh(); messen(); };
@@ -373,11 +428,25 @@
     onRefresh: s => { ansatzZiel.raus = ansatzV && ansatzV.g && ansatzV.g.ny ? glatt(.86, .97, s.progress) : 0; } });
   if (kontaktV) ScrollTrigger.create({ trigger: ".kontakt", start: "top bottom", end: "top 25%",
     onUpdate: s => { kontaktV.ein.ziel = s.progress; }, onRefresh: s => { kontaktV.ein.ziel = s.progress; } });
-  document.querySelectorAll("[data-zeilen]").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 88%", once: true,
-    onEnter: () => gsap.to(el.querySelectorAll(".zl > span"), { y: 0, duration: 1.3, ease: "expo.out", stagger: .11 }) }));
-  ScrollTrigger.batch("[data-auf]", { start: "top 90%", once: true,
+  const aufKoralle = el => !!el.closest(".ueber-kopf");
+  document.querySelectorAll("[data-zeilen]").forEach(el => { if (aufKoralle(el)) return; ScrollTrigger.create({ trigger: el, start: "top 88%", once: true,
+    onEnter: () => gsap.to(el.querySelectorAll(".zl > span"), { y: 0, duration: 1.3, ease: "expo.out", stagger: .11 }) }); });
+  ScrollTrigger.batch([...document.querySelectorAll("[data-auf]")].filter(el => !aufKoralle(el)), { start: "top 90%", once: true,
     onEnter: els => { els.forEach(e => e.classList.add("da")); gsap.fromTo(els, { opacity: 0, y: 30, filter: "blur(6px)" },
       { opacity: 1, y: 0, filter: "none", duration: 1.2, ease: "expo.out", stagger: .09, clearProps: "filter" }); } });
+  const ueberV = verlaufVon("ueber");
+  if (ueberV) {
+    const rein = s => { ueberV.ein.ziel = Math.max(ueberV.ein.ziel, s.progress); };
+    ScrollTrigger.create({ trigger: ".ueber", start: "top bottom", end: "top 45%", onUpdate: rein, onRefresh: rein });
+    const kopfEls = [...document.querySelectorAll(".ueber-kopf .ueberzeile, .ueber-kopf .zl")];
+    const zeigen = () => {
+      if (ueberV.ein.p < .9 || !ueberV.sicht || tiefste(ueberV, schriftPunkte(kopfEls, ueberV.c)) < .93) return;
+      gsap.ticker.remove(zeigen);
+      gsap.fromTo(".ueber-kopf .ueberzeile", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out" });
+      gsap.to(".ueber-kopf .zl > span", { y: 0, duration: 1.3, ease: "expo.out", stagger: .11, delay: .08 });
+    };
+    gsap.ticker.add(zeigen);
+  }
   const ansatz = document.querySelector(".ansatz"), pfs = [...ansatz.querySelectorAll(".pf")];
   let aktiv = 0, gezeigt = false;
   gsap.set(pfs[0].querySelectorAll(".zl > span"), { yPercent: 108 }); gsap.set(pfs[0].querySelectorAll(".pf-nr, .pf-text"), { opacity: 0, y: 24 });
@@ -528,17 +597,20 @@
     const oben = el => el.getBoundingClientRect().top + scrollY;
     const zielY = n => {
       if (n === "kopf") return 0;
-      if (n === "warum") return bewegt ? auftakt.top + auftakt.lauf * AUF.anker / auftakt.sch : oben(document.querySelector(".warum"));
+      if (n === "warum") return bewegt ? auftakt.top + auftakt.lauf * Math.min(auftakt.sch, AUF.leer[1] + .04) / auftakt.sch : oben(document.querySelector(".warum"));
       if (n === "ansatz") { const el = document.querySelector(".ansatz"); return bewegt ? oben(el) + (el.offsetHeight - innerHeight) * .5 : oben(el); }
       if (n === "angebot") return oben(document.querySelector(".karte")) - Math.max(80, innerHeight * .12);
+      if (n === "ueber") { const el = document.querySelector(".ueber"); return oben(el) - Math.max(0, (innerHeight - el.offsetHeight) / 2); }
       const el = document.querySelector(".kontakt"); return oben(el) + el.offsetHeight - innerHeight;
     };
+    const hellVon = el => { const m = getComputedStyle(el).color.match(/[\d.]+/g); return !!m && +m[0] > 200 && +m[1] > 200 && +m[2] > 200; };
     const schrift = v => { const sek = v.karte || v.c.closest("section"); if (!sek) return [];
       return [...sek.querySelectorAll("h1,h2,h3,p,label,blockquote,figcaption,.knopf,input,textarea")].filter(el => {
         const cs = getComputedStyle(el); return cs.visibility !== "hidden" && +cs.opacity > .05 && el.getClientRects().length && !el.closest("[aria-hidden=true]"); })
-        .flatMap(el => { if (/input|textarea/i.test(el.tagName)) return [el.getBoundingClientRect()];
-          const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()]; })
-        .filter(r => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight); };
+        .flatMap(el => { const hell = !el.matches(".knopf, .knopf *") && hellVon(el);
+          if (/input|textarea/i.test(el.tagName)) return [{ r: el.getBoundingClientRect(), hell }];
+          const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].map(r => ({ r, hell })); })
+        .filter(({ r }) => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight); };
     const API = {
       namen: NAMEN, standard: klon(STANDARD), bewegt,
       gemerkt: () => cfgBereit,
@@ -552,10 +624,12 @@
       gehe: n => { const y = Math.max(0, zielY(n)); if (len) len.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); API.zwinge(n); },
       geometrie: n => { const v = haupt(n); if (!v || !v.g) return null; const r = v.c.getBoundingClientRect();
         return { x: r.left, y: r.top, w: r.width, h: r.height, g: { ...v.g }, grenze: v.grenze, fmt: fmt() }; },
-      pruefe: n => { const v = haupt(n); if (!v || !v.g) return null; const cr = v.c.getBoundingClientRect(), posen = aeusserste(v); let max = 0;
-        schrift(v).forEach(r => { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const x = r.left - cr.left + r.width * i / 4, y = r.top - cr.top + r.height * j / 2;
-          posen.forEach(p => { max = Math.max(max, deckkraftBei(v, p, x, y)); }); } });
-        return { grenze: v.grenze, text: max }; }
+      pruefe: n => { const v = haupt(n); if (!v || !v.g) return null; const cr = v.c.getBoundingClientRect(), gross = aeusserste(v);
+        const alle = [...gross, ...[0, 1].flatMap(ua => posen(v, 0, ua))]; let max = 0, min = null;
+        schrift(v).forEach(({ r, hell }) => { for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const x = r.left - cr.left + r.width * i / 4, y = r.top - cr.top + r.height * j / 2;
+          if (hell) alle.forEach(p => { const d = deckkraftBei(v, p, x, y); min = min === null ? d : Math.min(min, d); });
+          else gross.forEach(p => { max = Math.max(max, deckkraftBei(v, p, x, y)); }); } });
+        return { grenze: v.grenze, text: max, weiss: min }; }
     };
     window.PulsWerkstatt = API;
   }

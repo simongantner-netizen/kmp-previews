@@ -261,13 +261,12 @@
           <span class="zeile"><span>Was beschäftigt</span></span>
           <span class="zeile"><span>dich gerade?</span></span>
         </h2>
-        <p class="kontakt-text" data-auftritt>Ein paar Zeilen genügen.</p>
-        <figure class="foto kontakt-foto">
-          <div class="foto-maske">
-            <img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera">
-          </div>
-        </figure>
       </div>
+      <figure class="foto kontakt-foto">
+        <div class="foto-maske">
+          <img src="assets/web3/bild-kontakt.webp" width="1600" height="2400" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera">
+        </div>
+      </figure>
       <form class="formular" id="formular" novalidate data-auftritt>
         <div class="formular-felder">
           <div class="feld">
@@ -281,8 +280,11 @@
             <p class="fehler" id="fehler-email" hidden>Diese Adresse sieht noch nicht vollständig aus.</p>
           </div>
           <div class="feld">
-            <label for="f-anliegen">Worum geht es?</label>
-            <textarea id="f-anliegen" name="anliegen" rows="4" autocomplete="off" placeholder="Ein Team, eine Bühne oder du selbst"></textarea>
+            <div class="feld-kopf">
+              <label for="f-anliegen">Worum geht es?</label>
+              <span class="feld-hinweis" id="hinweis-anliegen">Ein paar Zeilen genügen.</span>
+            </div>
+            <textarea id="f-anliegen" name="anliegen" rows="4" autocomplete="off" placeholder="Ein Team, eine Bühne oder du selbst" aria-describedby="hinweis-anliegen"></textarea>
           </div>
           <button class="knopf knopf-hell magnet" type="submit"><span class="knopf-text">Nachricht senden</span><span class="knopf-pfeil" aria-hidden="true">→</span></button>
         </div>
