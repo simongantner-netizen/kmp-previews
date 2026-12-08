@@ -77,10 +77,11 @@
     const versuch = () => {
       if (laeuft || ersatzAn || video.ended) return;
       const p = video.play();
-      if (p && p.then) p.then(() => { laeuft = true; }).catch((e) => { if (e && e.name === "NotAllowedError") ersatz(); });
+      if (p && p.then) p.then(() => { laeuft = true; video.classList.add("spielt"); }).catch((e) => { if (e && e.name === "NotAllowedError") ersatz(); });
     };
     if (video.ended || video.currentTime > 4.5) video.currentTime = 0;
     versuch();
+    video.addEventListener("timeupdate", () => { if (video.currentTime > 0.04 && !ersatzAn) video.classList.add("spielt"); });
     video.addEventListener("loadeddata", versuch);
     video.addEventListener("canplay", versuch);
     video.addEventListener("error", ersatz, { once: true });
@@ -89,6 +90,7 @@
       if (!e.persisted) return;
       laeuft = false; ersatzAn = false;
       html.classList.remove("held-ohne-video");
+      video.classList.remove("spielt");
       if (ersatzBild) ersatzBild.removeAttribute("src");
       video.currentTime = 0;
       versuch();

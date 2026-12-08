@@ -21,6 +21,9 @@
     ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "play", "playing", "pause", "ended", "suspend", "stalled", "waiting", "error", "emptied", "seeked"].forEach(function (ev) {
       v.addEventListener(ev, function () { out(ev + " rs=" + v.readyState + " t=" + v.currentTime.toFixed(2)); });
     });
+    new MutationObserver(function () { out("html class: " + document.documentElement.className); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    var eb = document.querySelector("[data-held-ersatz-bild]");
+    if (eb) eb.addEventListener("load", function () { out("Ersatzbild geladen " + eb.src.slice(0, 30)); });
     setInterval(function () {
       zustand = "jetzt " + ms() + " ms: t=" + v.currentTime.toFixed(2) + " paused=" + v.paused + " ended=" + v.ended + " ersatz=" + document.documentElement.classList.contains("held-ohne-video") + " rs=" + v.readyState;
       zeigen();

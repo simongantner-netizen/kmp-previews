@@ -150,6 +150,8 @@ button, input { font: inherit; color: inherit; }
   mix-blend-mode: multiply;
 }
 .held-video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #fff; }
+.js:not(.ruhig) .held-video:not(.spielt) { opacity: 0; }
+.held-video::-webkit-media-controls, .held-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .held-ersatz { position: absolute; inset: 0; display: none; }
 .held-ohne-video .held-ersatz { display: block; }
 .held-ohne-video .held-video { visibility: hidden; }
