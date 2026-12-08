@@ -56,9 +56,26 @@
   }
   const video = $("[data-held-video]");
   if (video && !ruhig) {
-    const los = () => { video.play().catch(() => {}); };
-    if (document.readyState === "complete") setTimeout(los, 350);
-    else addEventListener("load", () => setTimeout(los, 350), { once: true });
+    video.muted = true; video.defaultMuted = true; video.playsInline = true;
+    video.removeAttribute("poster");
+    let entschieden = false;
+    const ersatz = () => {
+      if (entschieden) return;
+      entschieden = true;
+      video.pause();
+      html.classList.add("held-ohne-video");
+    };
+    const los = () => {
+      if (entschieden) return;
+      const versuch = video.play();
+      if (versuch && versuch.then) {
+        versuch.then(() => { if (html.classList.contains("held-ohne-video")) video.pause(); else entschieden = true; }).catch(ersatz);
+      }
+    };
+    if (video.readyState >= 3) setTimeout(los, 300);
+    else video.addEventListener("canplay", () => setTimeout(los, 300), { once: true });
+    video.addEventListener("error", ersatz, { once: true });
+    setTimeout(() => { if (!entschieden && video.paused) ersatz(); }, 3500);
   }
   const bandText = [
     ["Von Hand gemacht", "Marbach SG", "Gleiche Backstube", "Gleiches Rezept"],
@@ -84,7 +101,6 @@
       const fach = document.createElement("div");
       fach.className = "fach";
       fach.innerHTML =
-        `<span class="fach-nr">${String(i + 1).padStart(2, "0")}</span>` +
         `<button class="mandel-knopf" type="button" aria-label="Mandel ${i + 1} nehmen"><span class="mandel" style="--dreh:${dreh[i]}deg;--zitter:${i % 2 ? 1 : -1.2}">` +
         `<picture><source type="image/avif" srcset="assets/img/mandel-${n}-160.avif 160w, assets/img/mandel-${n}-320.avif 320w" sizes="(max-width: 820px) 22vw, 9vw">` +
         `<img src="assets/img/mandel-${n}-320.webp" srcset="assets/img/mandel-${n}-160.webp 160w, assets/img/mandel-${n}-320.webp 320w" sizes="(max-width: 820px) 22vw, 9vw" alt="" loading="lazy" decoding="async"></picture></span></button>`;
@@ -114,8 +130,7 @@
       if (zaehlerText) zaehlerText.textContent = zahl === 1 ? "Mandel in der Schachtel" : "Mandeln in der Schachtel";
       letzteZahl = zahl;
     }
-    const weg = 12 - zahl;
-    const s = weg === 0 ? 0 : weg === 1 ? 1 : weg === 2 ? 2 : zahl > 1 ? 3 : 4;
+    const s = klemme(12 - zahl, 0, saetze.length - 1);
     saetze.forEach((li, i) => li.classList.toggle("ist-aktiv", i === s));
   };
   faecher.forEach((fach, i) => {
@@ -123,7 +138,7 @@
       if (fach.classList.contains("ist-leer")) return;
       if (letzteZahl <= 1) {
         fach.classList.remove("wehrt-sich"); void fach.offsetWidth; fach.classList.add("wehrt-sich");
-        saetze.forEach((li, k) => li.classList.toggle("ist-aktiv", k === 4));
+        saetze.forEach((li, k) => li.classList.toggle("ist-aktiv", k === saetze.length - 1));
         return;
       }
       genommen.add(i);
@@ -188,10 +203,27 @@
   const nahBuehne = $("[data-nah-buehne]");
   const nahBild = $("[data-nah-bild]");
   const lupe = $("[data-lupe]");
-  const ZOOM = 2.2, BILD_B = 2688, BILD_H = 1520;
-  let lupeAn = false, nahOffen = false;
-  if (nahBuehne && lupe && feinZeiger && !ruhig) {
-    lupe.style.backgroundImage = "url('assets/img/makro2-2400.webp')";
+  const glas = $("[data-lupe-glas]");
+  const BILD_B = 3840, BILD_H = 2160, TEX_B = 1344, TEX_H = 760;
+  const MANDEL = { x0: 0.26, x1: 0.96, y0: 0.07, y1: 0.99 };
+  let lupeAn = false, nahOffen = false, maske = null, mB = 0, mH = 0;
+  if (nahBuehne && lupe && glas && feinZeiger && !ruhig) {
+    const lupeLaden = () => {
+      glas.style.backgroundImage = "url('assets/img/nah3-lupe.webp')";
+      glas.style.backgroundSize = `${TEX_B}px ${TEX_H}px`;
+      const m = new Image();
+      m.src = "assets/img/nah3-maske.png";
+      m.decode().then(() => {
+        const c = document.createElement("canvas");
+        c.width = mB = m.naturalWidth; c.height = mH = m.naturalHeight;
+        const k = c.getContext("2d"); k.drawImage(m, 0, 0);
+        maske = k.getImageData(0, 0, mB, mH).data;
+      }).catch(() => {});
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { lupeLaden(); io.disconnect(); } }, { rootMargin: "100% 0px" });
+      io.observe(nahBuehne);
+    } else lupeLaden();
     nahBuehne.addEventListener("pointermove", (e) => {
       if (!nahOffen) return;
       const r = nahBuehne.getBoundingClientRect();
@@ -199,12 +231,14 @@
       const s = Math.max(W / BILD_B, H / BILD_H);
       const dw = BILD_B * s, dh = BILD_H * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
       const cx = e.clientX - r.left, cy = e.clientY - r.top;
+      const u = (cx - ox) / dw, v = (cy - oy) / dh;
+      const aufMandel = maske ? maske[((klemme(v, 0, 0.999) * mH | 0) * mB + (klemme(u, 0, 0.999) * mB | 0)) * 4] > 127 : false;
       const lw = lupe.offsetWidth, lh = lupe.offsetHeight;
       lupe.style.setProperty("--lx", `${cx - lw / 2}px`);
       lupe.style.setProperty("--ly", `${cy - lh / 2}px`);
-      lupe.style.backgroundSize = `${dw * ZOOM}px ${dh * ZOOM}px`;
-      lupe.style.backgroundPosition = `${-((cx - ox) * ZOOM - lw / 2)}px ${-((cy - oy) * ZOOM - lh / 2)}px`;
-      if (!lupeAn) { lupe.classList.add("ist-an"); lupeAn = true; }
+      const pu = klemme((u - MANDEL.x0) / (MANDEL.x1 - MANDEL.x0)), pv = klemme((v - MANDEL.y0) / (MANDEL.y1 - MANDEL.y0));
+      glas.style.backgroundPosition = `${-(pu * (TEX_B - lw)).toFixed(1)}px ${-(pv * (TEX_H - lh)).toFixed(1)}px`;
+      if (aufMandel !== lupeAn) { lupe.classList.toggle("ist-an", aufMandel); lupeAn = aufMandel; }
     });
     nahBuehne.addEventListener("pointerleave", () => { lupe.classList.remove("ist-an"); lupeAn = false; });
   }
@@ -294,7 +328,12 @@
     const v = fV.schritt(dt);
     html.style.setProperty("--v", v.toFixed(4));
     const mitte = vh * 0.5;
-    const hier = themen.find((el) => { const r = el.getBoundingClientRect(); return r.top <= mitte && r.bottom >= mitte; });
+    let hier = null;
+    for (const el of themen) {
+      const anker = el.querySelector("[data-thema-anker]");
+      const oben = anker ? anker.getBoundingClientRect().top + vh * 0.2 : el.getBoundingClientRect().top;
+      if (oben <= mitte) hier = el;
+    }
     const neu = hier ? hier.dataset.thema : thema;
     if (neu !== thema) { thema = neu; html.dataset.thema = thema; }
     if (!ruhig) baender.forEach((b) => {
@@ -346,12 +385,7 @@
       const weg = Math.max(0, zeitSpur.scrollWidth - vw);
       zeitSpur.style.setProperty("--tx", `${(-p * weg).toFixed(1)}px`);
       if (zeitBalken) zeitBalken.style.setProperty("--zp", p.toFixed(4));
-      let best = 0, bestAbstand = Infinity;
-      zeitKarten.forEach((k, i) => {
-        const r = k.getBoundingClientRect();
-        const abstand = Math.abs(r.left + r.width / 2 - vw * 0.42);
-        if (abstand < bestAbstand) { bestAbstand = abstand; best = i; }
-      });
+      const best = klemme(Math.round(p * (zeitKarten.length - 1) * 1.04 - 0.02), 0, zeitKarten.length - 1);
       if (best !== aktivKarte) {
         aktivKarte = best;
         zeitKarten.forEach((k, i) => k.classList.toggle("ist-aktiv", i === best));

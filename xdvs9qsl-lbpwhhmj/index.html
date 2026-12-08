@@ -33,7 +33,7 @@
 <main id="inhalt">
   <section class="auftakt" id="oben" data-thema="krepp" aria-labelledby="titel-auftakt">
     <div class="auftakt-text">
-      <p class="etikett" data-auftritt>Nr. 01 · Schoggimandeln aus Marbach SG</p>
+      <p class="etikett" data-auftritt>Schoggimandeln aus Marbach SG</p>
       <h1 id="titel-auftakt" class="titel titel-gross" data-zeichen>So gut, dass man sie nicht teilen will.</h1>
       <p class="lead" data-auftritt>Aus der alten Backstube an der Untergasse in Marbach. In nummerierten Schachteln, jeden Monat 100&nbsp;Stück.</p>
       <p class="knoepfe" data-auftritt>
@@ -46,6 +46,10 @@
         <video class="held-video" data-held-video muted playsinline preload="auto" poster="assets/img/held-ruhe-1600.webp">
           <source src="assets/video/mandel-rollt.mp4" type="video/mp4">
         </video>
+        <div class="held-ersatz" data-held-ersatz>
+          <span class="held-ersatz-schatten"></span>
+          <img class="held-ersatz-mandel" src="assets/img/held-ersatz-480.webp" srcset="assets/img/held-ersatz-320.webp 320w, assets/img/held-ersatz-480.webp 480w" sizes="18vw" width="480" height="286" alt="" decoding="async">
+        </div>
       </div>
     </div>
   </section>
@@ -56,17 +60,24 @@
   <section class="schachtel-akt" data-thema="krepp" aria-labelledby="titel-schachtel" data-schachtel>
     <div class="schachtel-buehne">
       <div class="schachtel-kopf">
-        <p class="etikett">Nr. 02 · Eine Geschichte in zwölf Mandeln</p>
-        <h2 id="titel-schachtel" class="sr">Eine Geschichte in zwölf Mandeln</h2>
+        <h2 id="titel-schachtel" class="etikett">Eine Geschichte in zwölf Mandeln</h2>
         <div class="zaehler" aria-live="polite">
           <span class="zaehler-zahl" data-zaehler>12</span>
+          <span class="zaehler-von" aria-hidden="true">von 12</span>
           <span class="zaehler-text" data-zaehler-text>Mandeln in der Schachtel</span>
         </div>
         <ol class="saetze" data-saetze>
-          <li class="ist-aktiv">Zum Verschenken gekauft.</li>
+          <li class="ist-aktiv">Zum Verschenken gekauft. Ganz bestimmt.</li>
           <li>Eine probiert. Nur zur Kontrolle.</li>
           <li>Noch eine. Die Kontrolle war gut.</li>
-          <li>Die Schachtel wird leichter.</li>
+          <li>Eine für den Heimweg. Er zieht sich.</li>
+          <li>Eine bekommt die Nachbarin. Sie hat so geschaut.</li>
+          <li>Und doch noch eine. Wer zählt schon mit?</li>
+          <li>Halbzeit. Fürs Geschenk reicht es locker.</li>
+          <li>Eine gegen den Montag. Es ist Donnerstag.</li>
+          <li>Eine als Schweigegeld. Ich wurde erwischt.</li>
+          <li>Drei sind auch ein Geschenk. Ein kleines.</li>
+          <li>Vielleicht verschenke ich einfach die schöne Schachtel.</li>
           <li>Teilen? Lieber nicht. Schon gar nicht die allerletzte!</li>
         </ol>
         <p class="schachtel-hinweis">Nehmen Sie ruhig eine.</p>
@@ -80,16 +91,16 @@
       </div>
     </div>
   </section>
-  <div class="spur-akt" aria-hidden="true" data-spur>
+  <div class="spur-akt" aria-hidden="true" data-spur data-thema="krepp">
     <svg class="spur-linie" viewBox="0 0 1600 420" preserveAspectRatio="none">
       <path data-spur-pfad d="M -120 300 C 180 120, 420 380, 700 230 S 1150 70, 1400 210 S 1650 330, 1760 250"/>
     </svg>
     <div class="spur-mandeln" data-spur-mandeln></div>
   </div>
   <section class="edition" data-thema="dunkel" aria-labelledby="titel-edition" data-edition>
-    <div class="edition-raster">
+    <div class="edition-raster" data-thema-anker>
       <div class="edition-text">
-        <p class="etikett" data-auftritt>Nr. 03 · Edition Dezember 2026</p>
+        <p class="etikett" data-auftritt>Edition Dezember 2026</p>
         <h2 id="titel-edition" class="titel" data-woerter>Von Hand gemacht. Darum gibt es nicht viele.</h2>
         <p class="lead" data-auftritt>Jede Schachtel trägt ihre Nummer. Im Monat sind es 100, mehr geht von Hand nicht. Wer eine hat, hat eine von 100.</p>
       </div>
@@ -116,13 +127,13 @@
     <div class="nah-buehne" data-nah-buehne>
       <div class="nah-maske">
         <picture class="nah-bild">
-          <source type="image/avif" srcset="assets/img/makro2-1000.avif 1000w, assets/img/makro2-1600.avif 1600w, assets/img/makro2-2400.avif 2400w" sizes="100vw">
-          <img src="assets/img/makro2-1600.webp" srcset="assets/img/makro2-1000.webp 1000w, assets/img/makro2-1600.webp 1600w, assets/img/makro2-2400.webp 2400w" sizes="100vw" width="2688" height="1520" alt="Eine Schoggimandel ganz nah, der Puder in feiner Körnung" loading="lazy" decoding="async" data-nah-bild>
+          <source type="image/avif" srcset="assets/img/nah3-1000.avif 1000w, assets/img/nah3-1600.avif 1600w, assets/img/nah3-2400.avif 2400w" sizes="100vw">
+          <img src="assets/img/nah3-1600.webp" srcset="assets/img/nah3-1000.webp 1000w, assets/img/nah3-1600.webp 1600w, assets/img/nah3-2400.webp 2400w" sizes="100vw" width="3840" height="2160" alt="Eine Schoggimandel ganz nah, der Puder in feiner Körnung" loading="lazy" decoding="async" data-nah-bild>
         </picture>
       </div>
-      <div class="lupe" data-lupe aria-hidden="true"></div>
+      <div class="lupe" data-lupe aria-hidden="true"><div class="lupe-glas" data-lupe-glas></div></div>
       <div class="nah-text">
-        <p class="etikett">Nr. 04 · Ganz nah</p>
+        <p class="etikett">Ganz nah</p>
         <h2 id="titel-nah" class="titel">Klein, matt, gepudert.</h2>
         <p class="lead">Eine Mandel, Schoggi darum, Puder darüber. Dazu das Rezept von Josef&nbsp;Benz und die Backstube in Marbach. Mehr braucht es nicht.</p>
       </div>
@@ -131,7 +142,7 @@
   <section class="zeit" data-thema="krepp" aria-labelledby="titel-zeit" data-zeit>
     <div class="zeit-buehne">
       <div class="zeit-kopf">
-        <p class="etikett" data-auftritt>Nr. 05 · Herkunft</p>
+        <p class="etikett" data-auftritt>Herkunft</p>
         <h2 id="titel-zeit" class="titel" data-woerter>Fast wären sie verschwunden.</h2>
       </div>
       <div class="zeit-jahr" aria-hidden="true" data-jahr>
@@ -149,8 +160,7 @@
           </li>
           <li class="zeit-karte" data-jahr-wert="2014">
             <figure class="zeit-bild">
-              <picture><source type="image/avif" srcset="assets/img/zeit-2014-700.avif 700w, assets/img/zeit-2014-1300.avif 1300w, assets/img/zeit-2014-1800.avif 1800w" sizes="(max-width: 820px) 82vw, 46vw"><img src="assets/img/zeit-2014-1300.webp" srcset="assets/img/zeit-2014-700.webp 700w, assets/img/zeit-2014-1300.webp 1300w, assets/img/zeit-2014-1800.webp 1800w" sizes="(max-width: 820px) 82vw, 46vw" width="2048" height="1360" alt="Das leere Schaufenster einer geschlossenen Bäckerei, Symbolbild" loading="lazy" decoding="async"></picture>
-              <figcaption>Symbolbild</figcaption>
+              <picture><source type="image/avif" srcset="assets/img/zeit-2014-benz-700.avif 700w, assets/img/zeit-2014-benz-1300.avif 1300w, assets/img/zeit-2014-benz-1800.avif 1800w" sizes="(max-width: 820px) 82vw, 46vw"><img src="assets/img/zeit-2014-benz-1300.webp" srcset="assets/img/zeit-2014-benz-700.webp 700w, assets/img/zeit-2014-benz-1300.webp 1300w, assets/img/zeit-2014-benz-1800.webp 1800w" sizes="(max-width: 820px) 82vw, 46vw" width="1800" height="1200" alt="Josef Benz, Konditor und Confiseur, mit einem roten Säckchen Schoggimandeln in der Hand" loading="lazy" decoding="async"></picture>
             </figure>
             <p class="zeit-zahl">2014</p>
             <p class="zeit-text">Die Bäckerei schliesst. Die Schoggimandeln von Josef Benz bleiben.</p>
@@ -165,8 +175,7 @@
           </li>
           <li class="zeit-karte" data-jahr-wert="2024">
             <figure class="zeit-bild">
-              <picture><source type="image/avif" srcset="assets/img/zeit-2024-700.avif 700w, assets/img/zeit-2024-1300.avif 1300w, assets/img/zeit-2024-1800.avif 1800w" sizes="(max-width: 820px) 82vw, 46vw"><img src="assets/img/zeit-2024-1300.webp" srcset="assets/img/zeit-2024-700.webp 700w, assets/img/zeit-2024-1300.webp 1300w, assets/img/zeit-2024-1800.webp 1800w" sizes="(max-width: 820px) 82vw, 46vw" width="2048" height="1360" alt="Vier weisse Schürzen an Haken in einer Backstube, Symbolbild" loading="lazy" decoding="async"></picture>
-              <figcaption>Symbolbild</figcaption>
+              <picture><source type="image/avif" srcset="assets/img/zeit-2024-vier-700.avif 700w, assets/img/zeit-2024-vier-1300.avif 1300w, assets/img/zeit-2024-vier-1800.avif 1800w" sizes="(max-width: 820px) 82vw, 46vw"><img src="assets/img/zeit-2024-vier-1300.webp" srcset="assets/img/zeit-2024-vier-700.webp 700w, assets/img/zeit-2024-vier-1300.webp 1300w, assets/img/zeit-2024-vier-1800.webp 1800w" sizes="(max-width: 820px) 82vw, 46vw" width="1800" height="1200" alt="Die vier, die weitermachen, vor dem Backofen, jede und jeder mit einer Schoggimandel in der Hand" loading="lazy" decoding="async"></picture>
             </figure>
             <p class="zeit-zahl">2024</p>
             <p class="zeit-text">Vier Leute aus dem Rheintal machen weiter. Gleiche Backstube, gleiches Rezept.</p>
@@ -178,7 +187,7 @@
   </section>
   <section class="bestellen" id="bestellen" data-thema="krepp" aria-labelledby="titel-bestellen">
     <div class="spalte">
-      <p class="etikett" data-auftritt>Nr. 06 · Für Sünder</p>
+      <p class="etikett" data-auftritt>Für Sünder</p>
       <h2 id="titel-bestellen" class="titel" data-woerter>Drei Grössen, eine Versuchung.</h2>
       <p class="lead" data-auftritt>Für sich selbst oder zum Verschenken, wenn Sie es übers Herz bringen. Im Laden holen oder direkt bei uns anfragen.</p>
       <ul class="groessen">
@@ -225,7 +234,7 @@
         <img src="assets/img/haeufchen-1000.webp" srcset="assets/img/haeufchen-600.webp 600w, assets/img/haeufchen-1000.webp 1000w, assets/img/haeufchen-1500.webp 1500w" sizes="(max-width: 820px) 100vw, 45vw" width="1792" height="2240" alt="Ein kleines Häufchen Schoggimandeln im Seitenlicht" loading="lazy" decoding="async">
       </picture>
       <div class="firmen-text">
-        <p class="etikett" data-auftritt>Nr. 07 · Für Firmen</p>
+        <p class="etikett" data-auftritt>Für Firmen</p>
         <h2 id="titel-firmen" class="titel" data-woerter>Kundengeschenke aus dem Rheintal.</h2>
         <p class="lead" data-auftritt>Als Dank an Kundschaft und Team. Mengen, Fristen und Abholung besprechen wir direkt mit Ihnen. Und falls Sie eine Schachtel von der Bestellung für sich selbst abgreifen: Wir verstehen das. Die Schoggimandeln sind halt einfach sündhaft gut.</p>
         <form class="firmen-formular" data-firmen-formular novalidate data-auftritt>
@@ -242,7 +251,7 @@
   </section>
   <section class="laeden" id="verkaufsstellen" data-thema="krepp" aria-labelledby="titel-laeden">
     <div class="spalte">
-      <p class="etikett" data-auftritt>Nr. 08 · Verkaufsstellen</p>
+      <p class="etikett" data-auftritt>Verkaufsstellen</p>
       <h2 id="titel-laeden" class="titel" data-woerter>Wo es sie gibt.</h2>
       <label class="suche" data-auftritt>
         <span class="sr">Ort oder Laden suchen</span>
@@ -250,19 +259,19 @@
         <output class="suche-zahl" data-suche-zahl>13 Läden</output>
       </label>
       <ol class="laden-liste" data-laden-liste>
-        <li><span class="laden-nr">01</span><span class="laden-name">Segmüller Genüsslichkeiten</span><span class="laden-adresse">Marktgasse 13</span><span class="laden-ort">9450 Altstätten</span></li>
-        <li><span class="laden-nr">02</span><span class="laden-name">Spar Supermarkt</span><span class="laden-adresse">Bahnhofstrasse 48a</span><span class="laden-ort">9450 Altstätten</span></li>
-        <li><span class="laden-nr">03</span><span class="laden-name">Steinmannli Drogerie GmbH</span><span class="laden-adresse">Stossstrasse 2</span><span class="laden-ort">9450 Altstätten</span></li>
-        <li><span class="laden-nr">04</span><span class="laden-name">Thür Getränkemarkt AG</span><span class="laden-adresse">Stossstrasse 6</span><span class="laden-ort">9450 Altstätten</span></li>
-        <li><span class="laden-nr">05</span><span class="laden-name">Platz Drü</span><span class="laden-adresse">Dorfplatz 3</span><span class="laden-ort">9056 Gais</span></li>
-        <li><span class="laden-nr">06</span><span class="laden-name">Rhybeck</span><span class="laden-adresse">Kirchdorfstrasse 18</span><span class="laden-ort">9451 Kriessern</span></li>
-        <li><span class="laden-nr">07</span><span class="laden-name">Marbach Bäckerei</span><span class="laden-adresse">Staatsstrasse 34</span><span class="laden-ort">9437 Marbach</span></li>
-        <li><span class="laden-nr">08</span><span class="laden-name">Volg Marbach AG</span><span class="laden-adresse">Staatsstrasse 17</span><span class="laden-ort">9437 Marbach</span></li>
-        <li><span class="laden-nr">09</span><span class="laden-name">Getränke-Service AG</span><span class="laden-adresse">Staatsstrasse 50</span><span class="laden-ort">9463 Oberriet</span></li>
-        <li><span class="laden-nr">10</span><span class="laden-name">Rebster Markt, Migros Partner</span><span class="laden-adresse">Staatsstrasse 128</span><span class="laden-ort">9445 Rebstein</span></li>
-        <li><span class="laden-nr">11</span><span class="laden-name">Müller – lebe deinen genuss</span><span class="laden-adresse">Guisanstrasse 95</span><span class="laden-ort">9010 St. Gallen</span></li>
-        <li><span class="laden-nr">12</span><span class="laden-name">Getränke-Service AG</span><span class="laden-adresse">Thalerstrasse 2</span><span class="laden-ort">9422 Staad</span></li>
-        <li><span class="laden-nr">13</span><span class="laden-name">Zellweger Comestibles AG</span><span class="laden-adresse">Knotternstrasse 5A</span><span class="laden-ort">9422 Staad</span></li>
+        <li><span class="laden-name">Segmüller Genüsslichkeiten</span><span class="laden-adresse">Marktgasse 13</span><span class="laden-ort">9450 Altstätten</span></li>
+        <li><span class="laden-name">Spar Supermarkt</span><span class="laden-adresse">Bahnhofstrasse 48a</span><span class="laden-ort">9450 Altstätten</span></li>
+        <li><span class="laden-name">Steinmannli Drogerie GmbH</span><span class="laden-adresse">Stossstrasse 2</span><span class="laden-ort">9450 Altstätten</span></li>
+        <li><span class="laden-name">Thür Getränkemarkt AG</span><span class="laden-adresse">Stossstrasse 6</span><span class="laden-ort">9450 Altstätten</span></li>
+        <li><span class="laden-name">Platz Drü</span><span class="laden-adresse">Dorfplatz 3</span><span class="laden-ort">9056 Gais</span></li>
+        <li><span class="laden-name">Rhybeck</span><span class="laden-adresse">Kirchdorfstrasse 18</span><span class="laden-ort">9451 Kriessern</span></li>
+        <li><span class="laden-name">Marbach Bäckerei</span><span class="laden-adresse">Staatsstrasse 34</span><span class="laden-ort">9437 Marbach</span></li>
+        <li><span class="laden-name">Volg Marbach AG</span><span class="laden-adresse">Staatsstrasse 17</span><span class="laden-ort">9437 Marbach</span></li>
+        <li><span class="laden-name">Getränke-Service AG</span><span class="laden-adresse">Staatsstrasse 50</span><span class="laden-ort">9463 Oberriet</span></li>
+        <li><span class="laden-name">Rebster Markt, Migros Partner</span><span class="laden-adresse">Staatsstrasse 128</span><span class="laden-ort">9445 Rebstein</span></li>
+        <li><span class="laden-name">Müller – lebe deinen genuss</span><span class="laden-adresse">Guisanstrasse 95</span><span class="laden-ort">9010 St. Gallen</span></li>
+        <li><span class="laden-name">Getränke-Service AG</span><span class="laden-adresse">Thalerstrasse 2</span><span class="laden-ort">9422 Staad</span></li>
+        <li><span class="laden-name">Zellweger Comestibles AG</span><span class="laden-adresse">Knotternstrasse 5A</span><span class="laden-ort">9422 Staad</span></li>
       </ol>
       <p class="hinweis laden-leer" data-laden-leer hidden>Dort gibt es sie noch nicht. Eine Anfrage bei uns geht trotzdem.</p>
       <p class="partner" data-auftritt>Sie möchten die Schoggimandeln in Ihrem Laden verkaufen? Schreiben Sie uns: info@dieschoggimandeln.ch</p>
