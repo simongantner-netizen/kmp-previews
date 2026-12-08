@@ -425,7 +425,8 @@ html.bewegt .logo-bild { transform: translate3d(0, 104%, 0); will-change: transf
   letter-spacing: -.02em; max-width: 21em; text-wrap: pretty; }
 .stimme figcaption { margin-top: 22px; font-size: 15px; color: var(--schrift-3); letter-spacing: .02em; }
 .gf { color: var(--koralle); }
-@media (min-width: 900px) { .gf-auf { position: absolute; right: 100%; margin-right: .04em; } }
+@media (min-width: 900px) { .gf-auf { position: absolute; right: 100%; margin-right: .04em; }
+  .stimme blockquote { font-size: clamp(28px, min(2.8vw, 5.2vh), 44px); } }
 .sw-weg { display: none; }
 html.sw .seitwaerts { position: relative; height: var(--sw-hoehe, 520vh); }
 html.sw .sw-klebt { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: var(--flaeche); container-type: inline-size; }
@@ -442,9 +443,11 @@ html.sw .logo-fenster { will-change: transform; }
 html.sw .logo-bild { --h: calc(min(8.4vw, 13vh) * var(--s)); }
 html.sw .stimmen { display: flex; height: 100%; padding: 0; background: var(--flaeche); }
 html.sw .stimmen-kopf { width: auto; margin: 0; padding-right: 14cqw; display: flex; align-items: center; }
-html.sw .stimmen-kopf .rahmen { width: auto; margin: 0 0 0 var(--rand); padding-top: var(--nav-hoehe); }
+html.sw .sw-klebt { --sw-kante: max(var(--rand), (100cqw - var(--breite)) / 2); }
+html.sw .stimmen-kopf .rahmen { width: auto; margin: 0 0 0 var(--sw-kante); padding-top: var(--nav-hoehe); }
 html.sw .stimmen-titel { font-size: clamp(64px, min(7.6vw, 15vh), 156px); line-height: .96; letter-spacing: var(--ls-held); max-width: 5.6em; }
-html.sw .stimmen > .stimme { width: 88vw; width: 88cqw; margin: 0; display: flex; align-items: center; justify-content: center; padding: var(--nav-hoehe) 8cqw 0; }
+html.sw .stimmen > .stimme { width: 100vw; width: 100cqw; margin: 0; display: flex; align-items: center; justify-content: flex-start; padding: var(--nav-hoehe) var(--sw-kante) 0;
+  overflow-x: clip; }
 html.sw .stimmen > .stimme + .stimme { margin-top: 0; }
 html.sw .stimme-innen { will-change: transform; }
 html.sw .stimme blockquote { font-size: clamp(34px, min(3.4vw, 6.6vh), 66px); font-weight: var(--gw-held); line-height: 1.1; letter-spacing: -.03em; max-width: 18em; }

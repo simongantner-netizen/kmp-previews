@@ -331,11 +331,11 @@ html.bewegt .ref-logo { position: absolute; left: 0; top: 0; opacity: 0; transfo
   html.bewegt .stimmen-spur { position: absolute; left: 0; top: 0; width: 300%; height: 100%; margin: 0; padding: 0; max-width: none;
     display: flex; gap: 0; will-change: transform; }
   html.bewegt .stimme { flex: none; width: calc(100% / 3); height: 100%; display: flex; align-items: center;
-    padding: calc(var(--nav-h) + 3vh + var(--g-h2) * 1.2 + 4vh) var(--rand) 9vh; }
+    padding: calc(var(--nav-h) + 3vh + var(--g-h2) * 1.2 + 4vh) calc(var(--rand) + max(0px, (100% / 3 - 1920px) / 2)) 9vh; }
   html.bewegt .stimme-innen { max-width: 16em; font-size: clamp(34px, min(4.5vw, 7.2vh), 92px); will-change: transform, opacity; }
   html.bewegt .stimme blockquote { line-height: 1.1; letter-spacing: -.034em; text-wrap: balance; }
   html.bewegt .stimme-wer { will-change: transform; }
-  html.bewegt .stimmen-takt { position: absolute; left: var(--rand); bottom: clamp(28px, 5vh, 56px); z-index: 2; display: flex; gap: 8px; }
+  html.bewegt .stimmen-takt { position: absolute; left: calc(var(--rand) + max(0px, (100% - 1920px) / 2)); bottom: clamp(28px, 5vh, 56px); z-index: 2; display: flex; gap: 8px; }
   html.bewegt .stimmen-takt i { position: relative; display: block; width: 36px; height: 3px; border-radius: 3px; overflow: hidden;
     background: color-mix(in srgb, var(--text) 18%, transparent); }
   html.bewegt .stimmen-takt i::after { content: ""; position: absolute; inset: 0; background: var(--akzent); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; }

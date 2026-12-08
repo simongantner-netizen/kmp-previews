@@ -367,12 +367,12 @@ html.bewegt .zeit-linie { display: none; }
 @media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) {
   html.bewegt .stimmen { height: 290vh; padding: 0; }   
   html.bewegt .stimmen-klebt { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: grid; grid-template-rows: auto 1fr;
-    padding: calc(var(--nav-hoehe) + 4vh) 0 8vh; }
+    grid-template-columns: 100%; padding: calc(var(--nav-hoehe) + 4vh) 0 8vh; }
   html.bewegt .stimmen-kopf { margin-bottom: 0; }
-  html.bewegt .stimmen-bahn { overflow-x: clip; display: grid; align-items: center; }
+  html.bewegt .stimmen-bahn { overflow-x: clip; display: grid; grid-template-columns: 100%; align-items: center; }
   html.bewegt .stimmen-spur { display: flex; gap: 0; width: 300%; margin: 0; will-change: transform; }
   html.bewegt .stimme { flex: 0 0 calc(100% / 3); padding-inline: max(var(--rand), (100% / 3 - var(--breite)) / 2); }
-  html.bewegt .stimme blockquote { font-size: clamp(34px, min(3.5vw, 6.4vh), 64px); line-height: 1.16; letter-spacing: -.025em; max-width: 19em; }
+  html.bewegt .stimme blockquote { font-size: clamp(28px, min(2.8vw, 5.2vh), 50px); line-height: 1.16; letter-spacing: -.025em; max-width: 19em; }
   html.bewegt .stimme figcaption { font-size: 17px; }
 }
 .koralle-flaeche { --grund: var(--koralle); --flaeche: var(--koralle); --schrift: #FFFFFF; --schrift-rgb: 255, 255, 255;
