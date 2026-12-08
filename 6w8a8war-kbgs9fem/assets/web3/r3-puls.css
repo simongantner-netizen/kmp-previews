@@ -203,10 +203,9 @@ html.bewegt .warum { position: absolute; inset: 0; padding: 0; min-height: 0; po
 @media (min-width: 900px) and (orientation: landscape), (min-width: 1100px) { .haltung { max-width: 9.6em; } }
 html.bewegt .warum-ueber { opacity: 0; }
 .warum-ueber { width: fit-content; }
-.haltung, .warum-ueber { transition: color .5s var(--kurve-aus); }
-.warum:not(.auf-koralle) .haltung, .warum:not(.auf-koralle) .warum-ueber { transition-duration: .12s; }
-.warum.auf-koralle .haltung, .warum.auf-koralle .warum-ueber { color: #FFFFFF; }
-.warum.auf-koralle ::selection { background: #FFFFFF; color: var(--koralle); }
+html.bewegt .warum .haltung, html.bewegt .warum .warum-ueber { color: #FFFFFF; }
+html.bewegt .warum-inhalt { opacity: 0; will-change: opacity; }
+html.bewegt .warum ::selection { background: #FFFFFF; color: var(--koralle); }
 .ansatz { position: relative; }
 html.bewegt .ansatz { height: 420vh; overflow: clip; }
 .ansatz-klebt { position: relative; }

@@ -18,7 +18,7 @@
   const buehne = { ziel: 0, p: 0, v: 0 };
   const auftakt = { ziel: 0, p: 0, v: 0, top: 0, lauf: 1, sch: 3.2, raus: 900, pe: 0 };
   const AUF = { ueber: [1.45, 1.85], satz: 1.6, staffel: .85, wort: .4, anker: 2.84, ecke: [.12, .58], seite: [.4, 1.05],
-    voll: [.72, 1.5], leer: [3.12, 3.72] };
+    voll: [.72, 1.5], leer: [3.12, 3.72], aus: [2.98, 3.16] };
   const feder = (o, kf, dt, z = .98) => { const c = 2 * Math.sqrt(kf) * z; o.v += ((o.ziel - o.p) * kf - o.v * c) * dt; o.p += o.v * dt;
     if (Math.abs(o.ziel - o.p) < 1e-4 && Math.abs(o.v) < 1e-4) { o.p = o.ziel; o.v = 0; } };
   const atem = t => { const p = ((t % 10) + 10) % 10 / 10;
@@ -168,7 +168,6 @@
     els.forEach(el => { if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
       for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) o.push([r.left - cr.left + r.width * i / 4, r.top - cr.top + r.height * j / 2]); });
     return o; };
-  const warumEl = document.querySelector(".warum");
   function schriftschutz(v) {
     const pts = v.weiss ? v.weiss() : null, g0 = v.grenze; if (!pts || !pts.length || !v.g) return g0;
     const zuWenig = gr => { v.grenze = gr; return [0, 1].some(ua => posen(v, 0, ua).some(p => pts.some(([x, y]) => deckkraftBei(v, p, x, y) < .95))); };
@@ -220,6 +219,7 @@
   addEventListener("load", () => { alleBauen(); if (!bewegt) stillZeichnen(); });
   document.fonts && document.fonts.ready.then(() => { alleBauen(); if (!bewegt) stillZeichnen(); });
   const ansatzZiel = { rein: 0, raus: 0 };
+  const satz = { ziel: 1, p: 1, v: 0, deckel: 0, o: -1, el: document.querySelector(".warum-inhalt") };
   let nachSchleife = null, letzt = performance.now(), t0 = performance.now();
   const schleife = () => {
     const jetzt = performance.now(), dt = Math.min(.05, (jetzt - letzt) / 1000); letzt = jetzt;
@@ -243,11 +243,14 @@
         if (v.name === "ansatz") skala = lerp(.86, 1, klemm(buehne.p)); }
       if (!v.sicht) return;
       verlaufZeichnen(v, t, { ein: v.ein.p, u, a: tWerk, skala });
-      if (v.name === "warum" && (kor > 0 || warumEl.classList.contains("auf-koralle"))) {
-        const an = warumEl.classList.contains("auf-koralle"), q = tiefste(v, v.schrift);
-        if (!an && q > .97 || an && q < .93) warumEl.classList.toggle("auf-koralle", !an);
-      }
+      if (v.name === "warum") satz.deckel = kor > 0 ? klemm((tiefste(v, v.schrift) - .97) / .025) : 0;
     });
+    if (satz.el) {
+      const w = verlaufVon("warum"); if (w && !w.sicht) satz.deckel = 0;
+      satz.ziel = 1 - sinus((s - AUF.aus[0]) / (AUF.aus[1] - AUF.aus[0])); feder(satz, 90, dt);
+      const o = +Math.min(klemm(satz.p), satz.deckel).toFixed(3);
+      if (o !== satz.o) { satz.o = o; satz.el.style.opacity = o; }
+    }
   };
   const woerter = el => {
     const teile = [];
@@ -606,7 +609,8 @@
     const hellVon = el => { const m = getComputedStyle(el).color.match(/[\d.]+/g); return !!m && +m[0] > 200 && +m[1] > 200 && +m[2] > 200; };
     const schrift = v => { const sek = v.karte || v.c.closest("section"); if (!sek) return [];
       return [...sek.querySelectorAll("h1,h2,h3,p,label,blockquote,figcaption,.knopf,input,textarea")].filter(el => {
-        const cs = getComputedStyle(el); return cs.visibility !== "hidden" && +cs.opacity > .05 && el.getClientRects().length && !el.closest("[aria-hidden=true]"); })
+        let o = 1; for (let e = el; e && o > .05; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+        return getComputedStyle(el).visibility !== "hidden" && o > .05 && el.getClientRects().length && !el.closest("[aria-hidden=true]"); })
         .flatMap(el => { const hell = !el.matches(".knopf, .knopf *") && hellVon(el);
           if (/input|textarea/i.test(el.tagName)) return [{ r: el.getBoundingClientRect(), hell }];
           const rg = document.createRange(); rg.selectNodeContents(el); return [...rg.getClientRects()].map(r => ({ r, hell })); })

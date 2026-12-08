@@ -446,13 +446,11 @@ html.sw .sw-spur { position: relative; display: flex; width: max-content; height
 html.sw .sw-tafel { flex: none; height: 100%; }
 html.sw .referenzen { width: 100vw; width: 100cqw; padding: 0; display: flex; align-items: center; background: var(--grund); }
 html.sw .ref-innen { padding-top: var(--nav-hoehe); }
-html.sw .logos { display: grid; grid-template-columns: none; gap: clamp(28px, 6vh, 64px); margin-top: clamp(36px, 7vh, 80px); }
-html.sw .logo { padding: 0; justify-self: start; place-items: start; }
-html.sw .logo:nth-child(2) { margin-left: 22%; }
-html.sw .logo:nth-child(3) { margin-left: 44%; }
+html.sw .logos { display: flex; justify-content: space-between; align-items: center; gap: 6vw; margin-top: clamp(48px, 10vh, 120px); }
+html.sw .logo { padding: 0; place-items: center; flex: none; }
 html.sw .logo .trenn { display: none; }
 html.sw .logo-fenster { will-change: transform; }
-html.sw .logo-bild { --h: calc(min(8.4vw, 13vh) * var(--s)); }
+html.sw .logo-bild { --h: calc(min((min(100vw - 2 * var(--rand), 1720px) - 12vw) / 13.6, 11vh, 104px) * var(--s)); }
 html.sw .stimmen { display: flex; height: 100%; padding: 0; background: var(--flaeche); }
 html.sw .stimmen-kopf { width: auto; margin: 0; padding-right: 14cqw; display: flex; align-items: center; }
 html.sw .sw-klebt { --sw-kante: max(var(--rand), (100cqw - var(--breite)) / 2); }
