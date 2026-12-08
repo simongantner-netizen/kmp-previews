@@ -59,12 +59,20 @@
   if (video && !ruhig) {
     video.muted = true; video.defaultMuted = true; video.playsInline = true;
     let laeuft = false, ersatzAn = false;
+    const ERSATZ = "assets/img/held-rollen.webp";
+    let blobUrl = null;
     const ersatz = () => {
       if (ersatzAn || laeuft) return;
       ersatzAn = true;
       video.pause();
-      if (ersatzBild) ersatzBild.src = "assets/img/held-rollen.webp";
-      html.classList.add("held-ohne-video");
+      const zeigen = (src) => { if (ersatzBild) ersatzBild.src = src; html.classList.add("held-ohne-video"); };
+      if (window.fetch && window.URL && URL.createObjectURL) {
+        fetch(ERSATZ).then((r) => r.blob()).then((b) => {
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          blobUrl = URL.createObjectURL(b);
+          zeigen(blobUrl);
+        }).catch(() => zeigen(`${ERSATZ}?t=${Date.now()}`));
+      } else zeigen(`${ERSATZ}?t=${Date.now()}`);
     };
     const versuch = () => {
       if (laeuft || ersatzAn || video.ended) return;
