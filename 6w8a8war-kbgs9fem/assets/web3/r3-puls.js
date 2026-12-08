@@ -25,16 +25,16 @@
   const welle = (t, per, ph = 0) => Math.sin(t * 2 * Math.PI / per + ph);
   const RAD = Math.PI / 180;
   const STANDARD = {
-    kopf: { form: "rund", breit: { ax: 0, ay: 1, rx: .56, ry: .52 }, schmal: { ax: 0, ay: 1, rx: .9, ry: .36 },
-      voll: .1, weiss: 1, weich: .85, deckkraft: 1, atem: .26, wandern: .04, kippen: 6, phase: 0 },
-    warum: { form: "rund", breit: { ax: 1, ay: .52, rx: .42, ry: .38 }, schmal: { ax: 1, ay: .76, rx: .8, ry: .26 },
-      voll: .1, weiss: 1, weich: .85, deckkraft: 1, atem: .24, wandern: .08, kippen: 5, phase: 3 },
-    ansatz: { form: "gerade", breit: { ax: 0, ay: .5, tiefe: .37 }, schmal: { ax: 0, ay: 1, tiefe: .4 },
-      voll: .05, weiss: 1, weich: .85, deckkraft: 1, atem: .2, wandern: .1, kippen: 4, phase: 6 },
+    kopf: { form: "rund", breit: { ax: .68, ay: 1, rx: 1.01, ry: .7 }, schmal: { ax: 0, ay: 1, rx: .9, ry: .36 },
+      voll: .15, weiss: 1, weich: .85, deckkraft: 1, atem: .26, wandern: .04, kippen: 6, phase: 0 },
+    warum: { form: "rund", breit: { ax: 0, ay: .55, rx: 1.03, ry: .668, tiefe: .3 }, schmal: { ax: 1, ay: .76, rx: .8, ry: .26, tiefe: .3 },
+      voll: .284, weiss: .866, weich: .51, deckkraft: 1, atem: .19, wandern: .08, kippen: 5, phase: 3 },
+    ansatz: { form: "gerade", breit: { ax: 0, ay: 1, tiefe: .64 }, schmal: { ax: 0, ay: 1, tiefe: .4 },
+      voll: 0, weiss: 1, weich: .5, deckkraft: 1, atem: .2, wandern: .1, kippen: 0, phase: 3.4 },
     angebot: { form: "rund", breit: { ax: 0, ay: 1, rx: 1.15, ry: .95 }, schmal: { ax: 0, ay: 1, rx: 1.2, ry: .9 },
       voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .14, wandern: .03, kippen: 3, phase: 2 },
-    kontakt: { form: "gerade", breit: { ax: .5, ay: 1, tiefe: .3 }, schmal: { ax: .5, ay: 1, tiefe: .24 },
-      voll: .14, weiss: 1, weich: .85, deckkraft: 1, atem: .22, wandern: .12, kippen: 2.4, phase: 1 }
+    kontakt: { form: "gerade", breit: { ax: .5, ay: 1, tiefe: .64 }, schmal: { ax: .5, ay: 1, tiefe: .24 },
+      voll: .17, weiss: 1, weich: .85, deckkraft: 1, atem: .22, wandern: .12, kippen: 2.4, phase: 1 }
   };
   const NAMEN = Object.keys(STANDARD);
   const klon = o => JSON.parse(JSON.stringify(o));
