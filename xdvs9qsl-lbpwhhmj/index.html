@@ -13,6 +13,7 @@
 <script>
   document.documentElement.classList.add("js");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("ruhig");
+  if (/[?&]diag/.test(location.search)) document.write('<script src="diag.js"><\/script>');
 </script>
 </head>
 <body>
