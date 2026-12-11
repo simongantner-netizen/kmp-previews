@@ -20,6 +20,7 @@
   --text-2: color-mix(in srgb, var(--text) 74%, var(--grund));
   --flaeche: var(--ref-eisweiss);
   --haar: color-mix(in srgb, var(--text) 16%, transparent);
+  --vor-warum: var(--flaeche);   
   --akzent: var(--ref-koralle);
   --akzent-tief: var(--ref-koralle-tief);      
   --auf-akzent: var(--ref-weiss);              
@@ -66,7 +67,8 @@ html[data-fassung="gelb"] {
   --knopf-auf-akzent-fuell: #34507E;
 }
 html[data-fassung="beige"] { --grund: var(--ref-beige); --flaeche: var(--ref-beige-flaeche); }
-html[data-fassung="babyblau"] { --grund: var(--ref-babyblau); --flaeche: var(--ref-babyblau-flaeche); }
+html[data-fassung="babyblau"] { --grund: var(--ref-weiss); --flaeche: var(--ref-babyblau); --held-grund: var(--ref-babyblau); }
+html[data-fassung="babyblau"] .nav.auf-held { --grund: var(--ref-babyblau); }
 .dunkel {
   --text: var(--ref-weiss); --strich: var(--ref-weiss);
   --leise: color-mix(in srgb, var(--ref-weiss) 66%, var(--ref-tinte));
@@ -177,12 +179,13 @@ html.bewegt :is(.pfeiler-zeile.an, .beleg.an, .fuss-unten.an)::before { transfor
 .nav-cta.gefuellt .nav-cta-pfeil { transform: translateX(4px); }
 .nav-cta:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 999px; }
 .nav.auf-akzent .nav-cta { --fuell: var(--knopf-auf-akzent-fuell); background: var(--knopf-auf-akzent-grund); color: var(--knopf-auf-akzent-text); }
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate;
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; background: var(--held-grund, transparent);
   --held-em: 5.18;
   --g-held: min(calc((100vw - 2 * var(--rand)) * .86 / var(--held-em)), 27vh);
   --held-oben: calc(var(--nav-h) + 6.5vh);
   --person-h: calc((100vh - var(--held-oben) - .83 * var(--g-held)) / .77);
-  --person-links: calc(var(--rand) + (var(--held-em) - .7) * var(--g-held) - .4575 * var(--person-h)); }
+  --kopf-em: .7;   
+  --person-links: calc(var(--rand) + (var(--held-em) - var(--kopf-em)) * var(--g-held) - .4575 * var(--person-h)); }
 .held { position: absolute; left: var(--rand); top: var(--held-oben); z-index: 0; margin: 0;
   font-family: var(--titel-schrift); font-size: var(--g-held); font-weight: var(--gw-titel); line-height: .81; letter-spacing: -.055em; white-space: nowrap; }
 .held-zeile { display: block; overflow: hidden; padding: .04em .1em .17em; margin: -.04em -.1em -.17em; }
@@ -195,7 +198,8 @@ html.bewegt :is(.pfeiler-zeile.an, .beleg.an, .fuss-unten.an)::before { transfor
   gap: clamp(18px, 2.8vh, 30px); max-width: min(30em, 46vw); }
 .hero-unterzeile { font-size: clamp(18px, min(1.45vw, 2.6vh), 26px); font-weight: var(--gw-mittel); line-height: 1.35; letter-spacing: -.012em; text-wrap: balance; }
 .hero-unten .knopf { font-size: clamp(18px, 1.2vw, 21px); padding: 1.02em 1.5em 1.02em 1.62em; flex: none; }
-.warum.akzentflaeche { position: relative; background: none; }
+.warum.akzentflaeche { position: relative; background: var(--vor-warum); }
+html[data-fassung="babyblau"] .warum.akzentflaeche { --vor-warum: var(--ref-weiss); }
 .warum-buehne { position: relative; display: flex; align-items: center; min-height: 100vh; padding-block: clamp(120px, 22vh, 260px); overflow: hidden; background: var(--akzent); }
 .warum-innen { position: relative; z-index: 1; }
 html.bewegt .warum { z-index: 1; height: 200vh; }
@@ -307,8 +311,8 @@ html.bewegt .beleg.an .beleg-klein { transition-delay: calc(var(--linie-verz, 0s
 .ref-helvetia { -webkit-mask-image: url("../web2/referenzen/helvetia-logo.svg"); mask-image: url("../web2/referenzen/helvetia-logo.svg"); aspect-ratio: 1084 / 204; --ref-w: clamp(118px, 12vw, 250px); }
 .ref-hwz { -webkit-mask-image: url("../web2/r2-schwung/hwz-einfarbig.svg"); mask-image: url("../web2/r2-schwung/hwz-einfarbig.svg"); aspect-ratio: 1477.55 / 340.16; --ref-w: clamp(104px, 10.6vw, 220px); }
 .ref-zurich { -webkit-mask-image: url("../web2/referenzen/zurich-logo.svg"); mask-image: url("../web2/referenzen/zurich-logo.svg"); aspect-ratio: 603.75 / 142.5; --ref-w: clamp(102px, 10.4vw, 214px); }
-.ref-wort { --ref-h: clamp(18px, 1.75vw, 37px); width: var(--ref-w, calc(var(--ref-h) * 4)); height: auto; overflow: visible; background: none; -webkit-mask: none; mask: none; fill: var(--text); }
-.ref-wort text { font-family: var(--titel-schrift); font-weight: var(--gw-titel); font-size: 100px; letter-spacing: -.02em; }
+.ref-phw { -webkit-mask-image: url("logos/phw-einfarbig.svg"); mask-image: url("logos/phw-einfarbig.svg"); aspect-ratio: 270 / 201; --ref-w: clamp(54px, 5.8vw, 120px); }
+.ref-axa { -webkit-mask-image: url("logos/axa-einfarbig.svg"); mask-image: url("logos/axa-einfarbig.svg"); aspect-ratio: 1; --ref-w: clamp(38px, 4vw, 84px); }
 html.bewegt .referenzen { height: 520vh; padding: 0; }
 html.bewegt .ref-buehne { position: sticky; top: 0; height: 100vh; overflow: clip; }
 html.bewegt .ref-kopf { position: absolute; left: 0; right: 0; top: calc(var(--nav-h) + 3vh); z-index: 1; }
@@ -455,7 +459,7 @@ html.bewegt:not(.bereit) .nav-cta { opacity: 0; }
   .beleg-gross { font-size: clamp(56px, 16vw, 120px); }
   .ref-reihe { flex-direction: column; justify-content: center; row-gap: clamp(48px, 7vh, 84px); padding-block: clamp(32px, 5vh, 56px); }
   .ref-helvetia { --ref-w: min(52vw, 280px); } .ref-hwz { --ref-w: min(46vw, 250px); } .ref-zurich { --ref-w: min(45vw, 244px); }
-  .ref-wort { --ref-h: min(6.2vw, 34px); }
+  .ref-phw { --ref-w: min(24vw, 116px); } .ref-axa { --ref-w: min(16vw, 78px); }
 }
 @media (max-width: 640px) {
   .ang { flex-direction: column; }

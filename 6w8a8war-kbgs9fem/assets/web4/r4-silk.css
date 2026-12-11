@@ -1,0 +1,11 @@
+
+@font-face { font-family: "Silk Sans Display"; src: url("../schriften/silk-sans/SilkSansDisplay-TRIAL-SemiBold-de.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Silk Sans Display"; src: url("../schriften/silk-sans/SilkSansDisplay-TRIAL-Bold-de.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+html[data-fassung="silk"] {
+  --schrift: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --titel-schrift: "Silk Sans Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --gw-titel: 600;
+  --gw-marke: 600;
+}
+html[data-fassung="silk"] :is(.gf, .beleg-vor, .beleg-nach) { font-family: var(--schrift); }
+html[data-fassung="silk"] .hero { --held-em: 4.42; --kopf-em: .3; }   

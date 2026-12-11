@@ -305,7 +305,7 @@
     flaechenLagen.push([t, t + el.offsetHeight, el.classList.contains("akzentflaeche") ? "k" : "d", el]); }); };
   const navZustand = () => { if (!navEl) return; const m = scrollY + (navEl.offsetHeight || 70) / 2;
     const L = flaechenLagen.find(([a, b]) => m >= a && m < b), typ = !L ? "" : L[3] === warumEl && !wk.voll ? "" : L[2];
-    navEl.classList.toggle("auf-dunkel", typ === "d"); navEl.classList.toggle("auf-akzent", typ === "k"); };
+    navEl.classList.toggle("auf-dunkel", typ === "d"); navEl.classList.toggle("auf-akzent", typ === "k"); navEl.classList.toggle("auf-held", m < heroTop + HH); };
   addEventListener("scroll", navZustand, { passive: true });
   const stillMalen = () => {
     mass(); lageRest(); navLagen(); navZustand();
