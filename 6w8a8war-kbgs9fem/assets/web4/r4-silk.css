@@ -8,4 +8,6 @@ html[data-fassung="silk"] {
   --gw-marke: 600;
 }
 html[data-fassung="silk"] :is(.gf, .beleg-vor, .beleg-nach) { font-family: var(--schrift); }
-html[data-fassung="silk"] .hero { --held-em: 4.42; --kopf-em: .3; }   
+html[data-fassung="silk"] .hero { --held-em: 4.42; }
+html[data-fassung="silk"] .haltung { max-width: 9.6em; }
+html[data-fassung="silk"] .pfeiler-satz { max-width: 15em; }

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400..700&display=swap">
-<link rel="preload" as="image" href="assets/fotos-web/dsc_5290-frei.webp" imagesrcset="assets/web2/r2-schwung/frei-5290-720.webp 720w, assets/fotos-web/dsc_5290-frei.webp 1431w" imagesizes="(min-width: 900px) 52vw, 100vw">
+<link rel="preload" as="image" href="assets/fotos-web/dsc_5290-frei.webp" imagesrcset="assets/web2/r2-schwung/frei-5290-720.webp 720w, assets/fotos-web/dsc_5290-frei.webp 1431w" imagesizes="(min-width: 901px) 48vw, 100vw">
 <link rel="stylesheet" href="assets/web4/r4-strahlen.css">
 </head>
 <body>
@@ -47,14 +47,15 @@
 
   
   <section class="hero" id="top" aria-labelledby="hero-titel">
-    <h1 class="held" id="hero-titel"><span class="held-zeile held-z1"><span><em class="schluessel">Bewusst</em></span></span><span class="held-zeile held-z2"><span>performen.</span></span></h1>
-    <div class="held-bogen" aria-hidden="true"><canvas data-bogen></canvas></div>
-    <div class="hero-person" aria-hidden="true">
-      <img src="assets/fotos-web/dsc_5290-frei.webp" srcset="assets/web2/r2-schwung/frei-5290-720.webp 720w, assets/fotos-web/dsc_5290-frei.webp 1431w" sizes="(min-width: 900px) 52vw, 100vw" width="1431" height="1595" alt="" decoding="async" fetchpriority="high" data-kopf=".33 .04 .69 .42">
+    <div class="hero-text">
+      <h1 class="held" id="hero-titel"><span class="held-zeile held-z1"><span><em class="schluessel">Bewusst</em></span></span><span class="held-zeile held-z2"><span>performen.</span></span></h1>
+      <div class="hero-unten">
+        <p class="hero-unterzeile" data-ein>Vertriebstrainings, Keynotes und Sparring.</p>
+        <a class="knopf knopf-cta magnet" href="#kontakt" data-ein><span class="knopf-text">Ein erstes Gespräch</span><span class="knopf-pfeil" aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <div class="hero-unten">
-      <p class="hero-unterzeile" data-ein>Vertriebstrainings, Keynotes und Sparring.</p>
-      <a class="knopf knopf-cta magnet" href="#kontakt" data-ein><span class="knopf-text">Ein erstes Gespräch</span><span class="knopf-pfeil" aria-hidden="true">→</span></a>
+    <div class="hero-person" aria-hidden="true">
+      <img src="assets/fotos-web/dsc_5290-frei.webp" srcset="assets/web2/r2-schwung/frei-5290-720.webp 720w, assets/fotos-web/dsc_5290-frei.webp 1431w" sizes="(min-width: 901px) 48vw, 100vw" width="1431" height="1595" alt="" decoding="async" fetchpriority="high">
     </div>
   </section>
 
@@ -63,14 +64,13 @@
     <div class="warum-buehne">
       <div class="w warum-innen">
         <p class="label" id="warum-label">Warum</p>
-        <p class="haltung" data-lesen>Die Leistung ist nicht das Ziel, sondern ein Nebenprodukt aus der <span class="kw-wort"><em class="schluessel">Freude</em>.</span></p>
+        <p class="haltung" data-lesen>Die Leistung ist nicht das Ziel, sondern ein Nebenprodukt aus<br class="br-quer"> <span class="kw-wort">der <em class="schluessel">Freude</em>.</span></p>
       </div>
     </div>
   </section>
 
   
   <section class="ansatz dunkel" id="ansatz" aria-labelledby="ansatz-titel">
-    <div class="acht-aus acht-nah-bogen" aria-hidden="true" data-acht-aus data-halb="2" data-quer="1.64 1.424 -.104" data-hoch="2.86 1.772 -.256" data-schutz=".ansatz .h2, .pfeiler .h3, .pfeiler-satz"><canvas></canvas></div>
     <div class="w">
       <h2 class="h2" id="ansatz-titel" data-zeilen><span class="zeile"><span>Woran ich mich halte.</span></span></h2>
       <ul class="pfeiler">
@@ -135,7 +135,6 @@
 
   
   <section class="ueber dunkel" id="ueber-mich" aria-labelledby="ueber-titel">
-    <div class="acht-aus acht-ueber" aria-hidden="true" data-acht-aus data-halb="2" data-quer=".58 .975 -.05" data-hoch=".9 1.018 -.05" data-schutz=".ueber-text, .foto"><canvas></canvas></div>
     <div class="w ueber-raster">
       <figure class="foto foto-hoch">
         <div class="foto-maske">
@@ -163,24 +162,36 @@
       <ol class="zeit-spur">
         <li class="station" tabindex="0">
           <span class="station-jahr"><span class="jahr-geist" aria-hidden="true">2010</span><span class="jahr-voll"><span>2010</span></span></span>
-          <figure class="station-bild"><img src="assets/web4/station-2010.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im hellen Polo, lächelt zur Seite"></figure>
-          <span class="station-rolle"><span>Lehre</span></span><span class="station-satz"><span>Der Einstieg</span></span>
-          <span class="station-text"><span>Angefangen habe ich als Lehrling bei Helvetia. Gelernt habe ich vor allem, wie Menschen entscheiden.</span></span></li>
+          <div class="station-unten">
+            <span class="station-rolle"><span>Lehre</span></span><span class="station-satz"><span>Der Einstieg</span></span>
+            <span class="station-text"><span>Angefangen habe ich als Lehrling bei Helvetia. Gelernt habe ich vor allem, wie Menschen entscheiden.</span></span>
+            <button class="station-knopf" type="button" aria-expanded="false"><span>Bild zeigen</span><i aria-hidden="true"></i></button>
+            <figure class="station-bild"><img src="assets/web4/station-2010.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im hellen Polo, lächelt zur Seite"></figure>
+          </div></li>
         <li class="station" tabindex="0">
           <span class="station-jahr"><span class="jahr-geist" aria-hidden="true">2016</span><span class="jahr-voll"><span>2016</span></span></span>
-          <figure class="station-bild"><img src="assets/web4/station-2016.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im Sakko im Grünen, schaut nach oben"></figure>
-          <span class="station-rolle"><span>Kundenberater</span></span><span class="station-satz"><span>Im direkten Verkauf</span></span>
-          <span class="station-text"><span>Ab da sass ich selbst bei den Kundinnen und Kunden. Ich habe gemerkt: Vertrauen kommt vor jedem Abschluss.</span></span></li>
+          <div class="station-unten">
+            <span class="station-rolle"><span>Kundenberater</span></span><span class="station-satz"><span>Im direkten Verkauf</span></span>
+            <span class="station-text"><span>Ab da sass ich selbst bei den Kundinnen und Kunden. Ich habe gemerkt: Vertrauen kommt vor jedem Abschluss.</span></span>
+            <button class="station-knopf" type="button" aria-expanded="false"><span>Bild zeigen</span><i aria-hidden="true"></i></button>
+            <figure class="station-bild"><img src="assets/web4/station-2016.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im Sakko im Grünen, schaut nach oben"></figure>
+          </div></li>
         <li class="station" tabindex="0">
           <span class="station-jahr"><span class="jahr-geist" aria-hidden="true">2018</span><span class="jahr-voll"><span>2018</span></span></span>
-          <figure class="station-bild"><img src="assets/web4/station-2018.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera"></figure>
-          <span class="station-rolle"><span>Platz 1</span></span><span class="station-satz"><span>Vier Jahre in Folge, bis 2021</span></span>
-          <span class="station-text"><span>Vier Jahre in Folge an der Spitze, mit einem System, das ich heute weitergebe.</span></span></li>
+          <div class="station-unten">
+            <span class="station-rolle"><span>Platz 1</span></span><span class="station-satz"><span>Vier Jahre in Folge, bis 2021</span></span>
+            <span class="station-text"><span>Vier Jahre in Folge an der Spitze, mit einem System, das ich heute weitergebe.</span></span>
+            <button class="station-knopf" type="button" aria-expanded="false"><span>Bild zeigen</span><i aria-hidden="true"></i></button>
+            <figure class="station-bild"><img src="assets/web4/station-2018.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im weissen Hemd, lacht in die Kamera"></figure>
+          </div></li>
         <li class="station" tabindex="0">
           <span class="station-jahr"><span class="jahr-geist" aria-hidden="true">2023</span><span class="jahr-voll"><span>2023</span></span></span>
-          <figure class="station-bild"><img src="assets/web4/station-2023.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im hellen Sakko, lacht"></figure>
-          <span class="station-rolle"><span>Verkaufsleiter</span></span><span class="station-satz"><span>Wieder Platz 1</span></span>
-          <span class="station-text"><span>Ab 2023 habe ich ein eigenes Team geführt. Was ich selbst gelernt habe, gebe ich weiter.</span></span></li>
+          <div class="station-unten">
+            <span class="station-rolle"><span>Verkaufsleiter</span></span><span class="station-satz"><span>Wieder Platz 1</span></span>
+            <span class="station-text"><span>Ab 2023 habe ich ein eigenes Team geführt. Was ich selbst gelernt habe, gebe ich weiter.</span></span>
+            <button class="station-knopf" type="button" aria-expanded="false"><span>Bild zeigen</span><i aria-hidden="true"></i></button>
+            <figure class="station-bild"><img src="assets/web4/station-2023.webp" width="720" height="900" loading="lazy" decoding="async" alt="Gianluca Lombardi im hellen Sakko, lacht"></figure>
+          </div></li>
       </ol>
       <figure class="woher-person" aria-hidden="true">
         <img src="assets/web4/frei-weg-1174.webp" srcset="assets/web4/frei-weg-640.webp 640w, assets/web4/frei-weg-1174.webp 1174w" sizes="(min-width: 900px) 24vw, 30vw" width="1174" height="2356" loading="lazy" decoding="async" alt="">
@@ -190,7 +201,6 @@
 
   
   <section class="wirkung dunkel" id="wirkung" aria-labelledby="wirkung-titel">
-    <div class="acht-aus acht-nah-mitte" aria-hidden="true" data-acht-aus data-fenster=".42 .58" data-quer="1.7 .9 .02" data-hoch="2.2 .78 .06" data-schutz=".wirkung .label, .beleg-gross, .beleg-klein"><canvas></canvas></div>
     <div class="w">
       <h2 class="label" id="wirkung-titel" data-auftritt>Wirkung</h2>
       <ul class="belege">
@@ -256,7 +266,7 @@
       <div class="kontakt-kopf">
         <p class="label" data-auftritt>Kontakt</p>
         <h2 class="h2" id="kontakt-titel" data-zeilen>
-          <span class="zeile"><span>Was beschäftigt</span></span>
+          <span class="zeile"><span>Was<br class="br-hoch"> beschäftigt</span></span>
           <span class="zeile"><span><em class="schluessel">dich</em> gerade?</span></span>
         </h2>
       </div>
@@ -305,7 +315,6 @@
 
 
 <footer class="fuss dunkel">
-  <div class="acht-aus acht-fuss" aria-hidden="true" data-acht-aus data-halb="2" data-quer="1.05 1.01 -.08" data-hoch="1.5 1.08 .08" data-schutz=".fuss-marke, .fuss-angebot, .fuss-links, .fuss-unten"><canvas></canvas></div>
   <div class="fuss-luft" aria-hidden="true"></div>
   <div class="w fuss-raster">
     <div class="fuss-marke">
@@ -326,21 +335,23 @@
 
 <nav class="vergleich" aria-label="Vergleich">
   <span class="vergleich-wort">Vergleich</span>
-  <a href="web-r4-strahlen.html">Strahlen</a>
+  <a href="web-r4-strahlen.html" aria-label="Weiss-Babyblau Standard"><span class="lang">Weiss-Babyblau Standard</span><span class="kurz" aria-hidden="true">Standard</span></a>
   <span class="vergleich-punkt" aria-hidden="true">·</span>
-  <a href="web-r4-gelb.html" aria-current="page">Gelb</a>
+  <a href="web-r4-beige.html" aria-label="Beige Standard"><span class="lang">Beige Standard</span><span class="kurz" aria-hidden="true">Beige</span></a>
   <span class="vergleich-punkt" aria-hidden="true">·</span>
-  <a href="web-r4-beige.html">Beige</a>
+  <a href="web-r4-stift.html" aria-label="Variante Leuchtstift"><span class="lang">Variante Leuchtstift</span><span class="kurz" aria-hidden="true">Leuchtstift</span></a>
   <span class="vergleich-punkt" aria-hidden="true">·</span>
-  <a href="web-r4-babyblau.html">Babyblau</a>
+  <a href="web-r4-gelb.html" aria-current="page" aria-label="Variante Gelb"><span class="lang">Variante Gelb</span><span class="kurz" aria-hidden="true">Gelb</span></a>
   <span class="vergleich-punkt" aria-hidden="true">·</span>
-  <a href="web-r4-silk.html">Silk</a>
+  <a href="web-r4-silk.html" aria-label="Variante Silk Sans"><span class="lang">Variante Silk Sans</span><span class="kurz" aria-hidden="true">Silk Sans</span></a>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="assets/gl/handschrift.js"></script>
+<script src="assets/web4/strahlen-formen.js"></script>
+<script src="assets/web4/strahlen-lagen.js"></script>
 <script src="assets/web4/r4-strahlen.js"></script>
 </body>
 </html>

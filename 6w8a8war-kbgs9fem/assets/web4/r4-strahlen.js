@@ -31,69 +31,21 @@
       for (let i = 0; i < seg.length; i++) for (let j = i + 1; j < Math.min(seg.length, i + 1 + fenster); j++) if (kreuzt(seg[i], seg[j])) { kuerzen(seg[i], .9); kuerzen(seg[j], .9); frei = false; }
       if (frei) break; }
     z.kreuz += zaehle(seg, fenster); };
-  const abstand = (px, py, r) => { const dx = Math.max(r[0] - px, 0, px - r[2]), dy = Math.max(r[1] - py, 0, py - r[3]); return Math.hypot(dx, dy); };
-  const skaliere = (sch, d) => sch && { zonen: (sch.zonen || [sch]).map(Z => ({ ...Z, m: Z.m * d, r: Z.r.map(v => v * d) })) };
-  const schuetze = (seg, schutz, name) => {
-    if (!schutz) return;
-    const z = ZAEHLER[name]; let drin = 0;
-    for (const Z of schutz.zonen) { if (!(Z.s > 0)) continue;
-      for (const S of seg) { let m = 1e9; for (let k = 0; k <= 6; k++) { const t = k / 6; m = Math.min(m, abstand(S[0] + (S[2] - S[0]) * t, S[1] + (S[3] - S[1]) * t, Z.r)); }
-        const f = klemm(m / Z.m); if (z && Z.zaehlt !== false && f < 1 && S[4] > .01) z.nah = (z.nah || 0) + 1;
-        if (!window.SCHWUNG_OHNE_KOPFSCHUTZ) S[4] *= 1 - Z.s * (1 - f); if (Z.zaehlt !== false && m === 0 && S[4] > .01) drin++; } }
-    if (z) z.kopf += drin; };
-  const kopfVon = img => (img && img.dataset.kopf ? img.dataset.kopf.split(/\s+/).map(Number) : null);
-  const achtWeg = s => { const r = .42, A0 = -35, A1 = 215, s1 = .44, s2 = .12;
-    if (s < s1) { const a = (A0 + (A1 - A0) * s / s1) * Math.PI / 180; return [r * Math.cos(a), .43 + r * Math.sin(a)]; }
-    if (s < s1 + s2) { const u = (s - s1) / s2, a = A1 * Math.PI / 180, P0 = [r * Math.cos(a), .43 + r * Math.sin(a)], P1 = [-P0[0], -P0[1]], T = [-Math.sin(a) * .8, Math.cos(a) * .8];
-      const h1 = 2 * u ** 3 - 3 * u ** 2 + 1, h2 = -2 * u ** 3 + 3 * u ** 2, h3 = u ** 3 - 2 * u ** 2 + u, h4 = u ** 3 - u ** 2;
-      return [h1 * P0[0] + h2 * P1[0] + (h3 + h4) * T[0], h1 * P0[1] + h2 * P1[1] + (h3 + h4) * T[1]]; }
-    const a = (35 - 250 * (s - s1 - s2) / (1 - s1 - s2)) * Math.PI / 180; return [r * Math.cos(a), -.43 + r * Math.sin(a)]; };
-  const N8 = 74, LW8 = .022, L8 = .27;
-  const ACHT = Array.from({ length: N8 }, (_, i) => { const s = i / (N8 - 1), P = achtWeg(s), Q = achtWeg(Math.min(1, s + .002)), R = achtWeg(Math.max(0, s - .002));
-    const tg = Math.atan2(Q[1] - R[1], Q[0] - R[0]), mitte = Math.exp(-(((s - .5) / .085) ** 2)), ein = Math.min(1, s / .1, (1 - s) / .1);
-    return { s, x: P[1], y: -P[0], w: tg - mitte * 1.05, nx: Math.cos(tg), ny: Math.sin(tg), ein }; });
-  const RAHMEN8 = (() => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const a of ACHT) { const l = L8 * (.55 + .45 * a.ein); for (const k of [-.5, .5]) { const px = a.x + Math.cos(a.w) * l * k, py = a.y + Math.sin(a.w) * l * k;
-      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); } }
-    return [x0 - LW8 / 2, y0 - LW8 / 2, x1 + LW8 / 2, y1 + LW8 / 2]; })();
-  const BREITE8 = RAHMEN8[2] - RAHMEN8[0], MX8 = (RAHMEN8[0] + RAHMEN8[2]) / 2, MY8 = (RAHMEN8[1] + RAHMEN8[3]) / 2;
-  const maleAcht = (c, x, W, H, px, py, cx, cy, sk, atem, schutz, fade, name, zeig, farbe = FARBE, dreh = 0) => {
-    const d = pixel(), w = Math.round(W * d), h = Math.round(H * d);
-    if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-    if (fade <= .002) return;
-    const k = atem ? atem.k : 0, S = sk * d * (1 + .015 * k * (atem ? Math.sin(atem.pb) : 0));
-    const ox = cx * d - px * S, oy = cy * d + py * S;
-    const seg = ACHT.map(a => {
-      const dw = atem ? .16 * k * Math.sin(atem.p1 - TAU * 1.5 * a.s) : 0;
-      const puls = atem ? 1 + .1 * k * Math.sin(atem.p2 - TAU * 2 * a.s + .8) : 1;
-      const quer = atem ? .025 * k * Math.sin(atem.p3 - TAU * a.s) : 0;
-      let g = 1;
-      if (zeig && zeig.q < 1) { let t = klemm((a.s - zeig.s0) / Math.max(.001, zeig.s1 - zeig.s0)); if (zeig.rueck) t = 1 - t; g = sanft((zeig.q * 1.25 - t) / .25); }
-      if (zeig && zeig.halb && (zeig.halb === 1 ? a.s > .5 : a.s < .5)) g = 0;
-      if (zeig && zeig.fenster) g *= sanft((a.s - zeig.fenster[0]) / .05) * sanft((zeig.fenster[1] - a.s) / .05);
-      const qx = a.x + a.nx * quer, qy = a.y + a.ny * quer, w2 = a.w + dw, l = L8 * (.55 + .45 * a.ein) * puls * (.3 + .7 * g), dx = Math.cos(w2) * l / 2, dy = Math.sin(w2) * l / 2;
-      return [ox + (qx - dx) * S, oy - (qy - dy) * S, ox + (qx + dx) * S, oy - (qy + dy) * S, a.ein * fade * g]; });
-    if (dreh) { const t = dreh * Math.PI / 180, co = Math.cos(t), si = Math.sin(t), pX = cx * d, pY = cy * d;
-      for (const g of seg) for (const i of [0, 2]) { const u = g[i] - pX, v = g[i + 1] - pY; g[i] = pX + u * co - v * si; g[i + 1] = pY + u * si + v * co; } }
-    entwirren(seg, N8, name);
-    if (schutz) schuetze(seg, skaliere(schutz, d), name);
-    x.lineCap = "round";
-    const lw = Math.max(d, LW8 * S), rand = lw + L8 * S;
-    for (const [a1, b1, a2, b2, e] of seg) {
-      if (Math.max(a1, a2) < -rand || Math.min(a1, a2) > w + rand || Math.max(b1, b2) < -rand || Math.min(b1, b2) > h + rand) continue;
-      strich(x, a1, b1, a2, b2, farbe, e, lw); }
-  };
+  const WELLE_KOPPLUNG = .5;
+  const welleLam = cssW => Math.max(760, cssW * 1.05);
+  const welleAmp = sp => .17 * (1 + .45 * (sp || 0));
+  const welle = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.sin(TAU * (X + WELLE_KOPPLUNG * off) / welleLam(cssW) + .7);
+  const welleSteig = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.cos(TAU * (X + WELLE_KOPPLUNG * off) / welleLam(cssW) + .7) * TAU / welleLam(cssW);
   const maleSpur = (c, x, cssW, cssH, o) => {
     const d = pixel(), w = Math.round(cssW * d), h = Math.round(cssH * d);
     if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-    const gap = Math.max(15, cssH * .07) * d, lam = Math.max(760, cssW * 1.05) * d, Q = h, lang = Q * .56, lw = Math.max(1.2 * d, Q * .014);
-    const amp = .17 * (1 + .45 * (o.sp || 0)), off = o.off * d, jetzt = o.jetzt * d, breit = Math.max(1, o.breit * d), rand = .06 * w;
+    const gap = Math.max(15, cssH * .07) * d, lam = welleLam(cssW) * d, Q = h, lang = Q * .56, lw = Math.max(1.2 * d, Q * .014);
+    const off = o.off * d, jetzt = o.jetzt * d, breit = Math.max(1, o.breit * d), rand = .06 * w;
     const k0 = Math.floor((-off - lang) / gap), k1 = Math.ceil((w - off + lang) / gap), seg = [];
     for (let k = k0; k <= k1; k++) {
-      const X = k * gap, sx = off + X, ph = TAU * X / lam + .7;
-      const Y = Q * (.5 + amp * Math.sin(ph)), tg = Math.atan(Q * amp * Math.cos(ph) * TAU / lam);
+      const X = k * gap, sx = off + X;
+      const Y = Q / 2 + welle(X / d, o.off, cssW, cssH, o.sp) * d, tg = Math.atan(welleSteig(X / d, o.off, cssW, cssH, o.sp));
       const dreh = (.5 + .5 * Math.sin(TAU * X / (lam * 1.3) - .4 - (o.pb || 0))) * .72;
       const g = o.q === 1 ? 1 : sanft((jetzt - sx) / breit + .5);
       const e = (.2 + .8 * g) * Math.min(1, sx / rand, (w - sx) / rand); if (e <= .003) continue;
@@ -103,50 +55,12 @@
     x.lineCap = "round";
     for (const [x1, y1, x2, y2, e] of seg) strich(x, x1, y1, x2, y2, FARBE, e, lw);
   };
-  const BOGEN = {
-    quer: { R: .357, x: .18, y: 1, r: -20, halb: 1, fade: .85 },
-    hoch: { R: .357, x: .18, y: 1, r: -20, halb: 1, fade: .85 },
-  };
-  const SCHLAUFE = { x: .43, y: 0 };
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) for (const [k, f] of [["bogen", "quer"], ["bogenhoch", "hoch"]]) {
-    const v = new URLSearchParams(location.search).get(k); if (!v) continue; const [R, x, y, r] = v.split(",").map(Number);
-    if ([R, x, y].every(Number.isFinite)) BOGEN[f] = { ...BOGEN[f], R, x, y, r: r || 0 }; }
-  const hero = $(".hero"), bogenC = $("canvas[data-bogen]"), bogenX = bogenC && bogenC.getContext("2d"), bogenEl = $(".held-bogen");
-  const person = $(".hero-person"), personBild = person && $("img", person), heroKopf = kopfVon(personBild);
-  const held = $(".held"), heroUnten = $(".hero-unten");
+  const hero = $(".hero"), person = $(".hero-person"), personBild = person && $("img", person), held = $(".held");
   let W = 0, H = 0, HH = 0, heroTop = 0, hoch = false;
-  const pers = { left: 0, top: 0, w: 0, h: 0 }, bg = { s0: 0, s1: .5, rueck: false, zonen: [], L: BOGEN.quer };
   const mass = () => {
     W = html.clientWidth; H = innerHeight; hoch = W <= 900;
     HH = hero ? hero.offsetHeight : H; heroTop = hero ? hero.getBoundingClientRect().top + scrollY : 0;
-    if (person) { pers.w = person.offsetWidth; pers.h = person.offsetHeight; pers.left = person.offsetLeft; pers.top = person.offsetTop; }
-    bg.L = hoch ? BOGEN.hoch : BOGEN.quer;
-    const bw0 = pers.h * (personBild && personBild.naturalWidth && personBild.naturalHeight ? personBild.naturalWidth / personBild.naturalHeight : 1431 / 1595);
-    bg.bild = { left: pers.left + pers.w - bw0, top: pers.top, w: bw0, h: pers.h || HH };
-    bg.cx = bg.bild.left + bg.L.x * bg.bild.w; bg.cy = bg.bild.top + bg.L.y * bg.bild.h; bg.sk = bg.L.R * bg.bild.h / .42;
-    const L = bg.L, sk = bg.sk, cx = bg.cx, cy = bg.cy, t = (L.r || 0) * Math.PI / 180, co = Math.cos(t), si = Math.sin(t);
-    let s0 = 2, s1 = -1, e0 = null, e1 = null;
-    for (const a of ACHT) { if (L.halb === 1 ? a.s > .5 : a.s < .5) continue;
-      let X = (a.x - SCHLAUFE.x) * sk, Y = -(a.y - SCHLAUFE.y) * sk; const X2 = cx + X * co - Y * si, Y2 = cy + X * si + Y * co;
-      if (X2 > -40 && X2 < W + 40 && Y2 > -40 && Y2 < HH + 40) { if (a.s < s0) { s0 = a.s; e0 = [X2, Y2]; } if (a.s > s1) { s1 = a.s; e1 = [X2, Y2]; } } }
-    const kante = P => P ? Math.min(P[0], W - P[0], Math.abs(P[1]), Math.abs(HH - P[1])) : 1e9;
-    bg.s0 = s0 > 1 ? 0 : s0; bg.s1 = s1 < 0 ? .5 : s1;
-    bg.rueck = e0 && e1 ? (W - e1[0]) < (W - e0[0]) : kante(e1) < kante(e0);
-    bg.zonen = [];
-    if (heroKopf && pers.h) {
-      const bw = pers.h * (personBild.naturalWidth && personBild.naturalHeight ? personBild.naturalWidth / personBild.naturalHeight : 1431 / 1595);
-      const left = pers.left + pers.w - bw, top = pers.top;
-      bg.zonen.push({ s: 1, m: Math.max(48, .07 * pers.h), r: [left + heroKopf[0] * bw, top + heroKopf[1] * pers.h, left + heroKopf[2] * bw, top + heroKopf[3] * pers.h] });
-    }
-    if (heroUnten) for (const el of $$(".hero-unterzeile, .knopf", heroUnten)) {
-      const r = el.getBoundingClientRect(), r0 = hero.getBoundingClientRect();
-      bg.zonen.push({ s: 1, m: 40, zaehlt: false, r: [r.left - r0.left, r.top - r0.top, r.right - r0.left, r.bottom - r0.top] }); }
   };
-  const bogenAuf = { q: bewegt ? 0 : 1 }, bogenAtem = { k: .45, p1: .4, p2: 1.7, p3: 2.6, pb: 0 };
-  const maleBogen = (atem, dy = 0) => { if (!bogenX) return;
-    const L = bg.L, sk = bg.sk;
-    const zonen = bg.zonen.map(Z => ({ ...Z, r: [Z.r[0], Z.r[1] - dy, Z.r[2], Z.r[3] - dy] }));
-    maleAcht(bogenC, bogenX, W, HH, SCHLAUFE.x, SCHLAUFE.y, bg.cx, bg.cy, sk, atem, { zonen }, L.fade || 1, "bogen", { q: bogenAuf.q, s0: bg.s0, s1: bg.s1, rueck: bg.rueck, halb: L.halb }, FARBE, L.r || 0); };
   mass();
   const teileWoerter = el => {
     if (!el) return [];
@@ -154,7 +68,8 @@
     el.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent.split(/\s+/).forEach(w => { if (w) teile.push(document.createTextNode(w)); });
       else if (n.nodeType === 1) teile.push(n.cloneNode(true)); });
     el.textContent = "";
-    teile.forEach((t, i) => { const m = document.createElement("span"), w = document.createElement("span"); m.className = "wm"; w.className = "wi";
+    teile.forEach((t, i) => { if (t.nodeName === "BR") { el.appendChild(t); return; }
+      const m = document.createElement("span"), w = document.createElement("span"); m.className = "wm"; w.className = "wi";
       w.appendChild(t); m.appendChild(w); el.appendChild(m); if (i < teile.length - 1) el.appendChild(document.createTextNode(" ")); });
     el.classList.add("geteilt");
     return $$(".wi", el);
@@ -200,50 +115,109 @@
   const woher = $(".woher"), spurEl = $(".zeit-spur"), zeitBand = $(".zeit-band"), zeitC = $("canvas[data-zeitband]"), zeitStift = zeitC && zeitC.getContext("2d");
   const woherPerson = $(".woher-person");
   const LB = $$(".station").map(st => ({ st, jahr: $(".station-jahr", st), voll: $(".jahr-voll", st), innen: $(".jahr-voll > span", st),
+    unten: $(".station-unten", st), bild: $(".station-bild", st), knopf: $(".station-knopf", st),
     rolle: $(".station-rolle > span", st), satz: $(".station-satz > span", st), text: $(".station-text > span", st), mitte: 0, alt: "" }));
   const zb = { w: 1, h: 1, top: 0, lauf: 1, x0: 0, weg: 1, sticky: false, halt: null };
-  const zahlen = t => (t || "").trim().split(/\s+/).filter(Boolean).map(Number);
-  const AUS = $$("[data-acht-aus]").map((el, i) => ({ el, c: $("canvas", el), x: $("canvas", el).getContext("2d"), sec: el.parentElement, name: "aus" + (i + 1),
-    ruhig: el.hasAttribute("data-ruhig"), halb: +(el.dataset.halb || 0), fenster: el.dataset.fenster ? zahlen(el.dataset.fenster) : null, quer: zahlen(el.dataset.quer), hoch: el.dataset.hoch ? zahlen(el.dataset.hoch) : null, sel: el.dataset.schutz || "",
-    an: false, w: 1, h: 1, top: 0, cx: 0, cy: 0, sk: 1, s0: 0, s1: 1, rueck: false, zonen: [], sicht: false,
-    q: { p: 0, v: 0 }, atem: { k: .55, p1: i * 1.7, p2: 1.3 + i, p3: 2.1 + i * .6, pb: 0 } }));
-  const lageAus = () => {
-    for (const A of AUS) {
-      const cfg = hoch ? A.hoch : A.quer;
-      A.an = !!(cfg && cfg.length === 3); A.el.style.display = A.an ? "" : "none"; if (!A.an) continue;
-      const unten = (hoch ? A.el.dataset.hochAnker : A.el.dataset.querAnker) === "unten";
-      A.el.classList.toggle("unten", unten);
-      const Wf = A.sec.clientWidth, secH = A.sec.offsetHeight, [z, cxr, cyr] = cfg, Wb = Math.min(Wf, 1.6 * innerHeight);
-      const sk = z * Wb / BREITE8, cx = cxr > .5 ? Wf - (1 - cxr) * Wb : cxr * Wb;
-      let s0 = 2, s1 = -1, e0 = null, e1 = null;
-      const st = ACHT.map(a => { const l = L8 * (.55 + .45 * a.ein) * 1.14 / 2 * sk, X = cx + (a.x - MX8) * sk, Y = -(a.y - MY8) * sk;
-        return { a, X, Y, ex: Math.abs(Math.cos(a.w)) * l + 6, ey: Math.abs(Math.sin(a.w)) * l + 6 }; });
-      const imX = o => o.X + o.ex > 0 && o.X - o.ex < Wf && !(A.halb && (A.halb === 1 ? o.a.s > .5 : o.a.s < .5)) && !(A.fenster && (o.a.s < A.fenster[0] || o.a.s > A.fenster[1]));
-      let h;
-      if (!unten) { const cy = cyr * Wb; h = 0;
-        for (const o of st) if (imX(o) && o.Y + cy + o.ey > 0 && o.Y + cy - o.ey < secH) h = Math.max(h, o.Y + cy + o.ey);
-        h = Math.min(secH, Math.ceil(h)); A.cy = cy; }
-      else { const ab = cyr * Wb; let oben = 0;
-        for (const o of st) if (imX(o) && o.Y + ab - o.ey < 0) oben = Math.min(oben, o.Y + ab - o.ey);
-        h = Math.min(secH, Math.ceil(-oben)); A.cy = h + ab; }
-      A.w = Wf; A.h = Math.max(1, h); A.cx = cx; A.sk = sk; A.el.style.height = A.h + "px";
-      for (const o of st) { const yy = o.Y + A.cy; if (imX(o) && yy + o.ey > 0 && yy - o.ey < A.h) { if (o.a.s < s0) { s0 = o.a.s; e0 = [o.X, yy]; } if (o.a.s > s1) { s1 = o.a.s; e1 = [o.X, yy]; } } }
-      const kante = P => P ? Math.min(P[0], Wf - P[0], Math.abs(P[1]), Math.abs(A.h - P[1])) : 1e9;
-      A.s0 = s0 > 1 ? 0 : s0; A.s1 = s1 < 0 ? 1 : s1; A.rueck = kante(e1) < kante(e0);
-      const r0 = A.el.getBoundingClientRect();
-      const ausdehnung = e => { if (e.matches("img, figure, .foto")) return e.getBoundingClientRect();
-        const gang = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), bereich = document.createRange(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n;
-        while ((n = gang.nextNode())) { if (!n.textContent.trim()) continue; bereich.selectNodeContents(n);
-          for (const r of bereich.getClientRects()) { if (!r.width) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); } }
-        return x1 > x0 ? { left: x0, top: y0, right: x1, bottom: y1 } : e.getBoundingClientRect(); };
-      A.zonen = A.sel ? $$(A.sel, A.sec).filter(e => e.getClientRects().length).map(e => { const r = ausdehnung(e);
-        return { r: [r.left - r0.left, r.top - r0.top - 30, r.right - r0.left, r.bottom - r0.top + 30], m: 34, s: 1 }; }) : [];
-      A.top = r0.top + scrollY;
-      A.farbe = (getComputedStyle(A.el).getPropertyValue("--strich") || "").trim() || FARBE;
+  const SF = window.StrahlenFormen, LAGEN = window.StrahlenLagen || {};
+  const TRAEGER = { kopf: ".hero", warum: ".warum-buehne", ansatz: ".ansatz", angebot: ".angebot", ueber: ".ueber", woher: ".woher-buehne",
+    wirkung: ".wirkung", referenzen: ".ref-buehne", stimmen: ".stimmen-buehne", kontakt: ".kontakt", fuss: ".fuss" };
+  const STR = !SF ? [] : Object.keys(LAGEN).map(id => {
+    const host = $(TRAEGER[id]); if (!host) return null;
+    const box = document.createElement("div"); box.className = "strahlen"; box.setAttribute("aria-hidden", "true"); box.dataset.strahlen = id;
+    host.prepend(box); host.classList.add("strahlen-traeger");
+    return { id, host, box, lage: LAGEN[id], teile: [], an: false, sicht: false, W: 1, H: 1, top: 0, farbe: FARBE, q: { p: bewegt ? 0 : 1, v: 0 }, ziel: bewegt ? 0 : 1,
+      gemalt: -1, flash: id === "warum" && bewegt ? { t0: -1, fertig: false, th: { p: 0, v: 0 } } : null };
+  }).filter(Boolean);
+  let strahlenRuhe = !bewegt;
+  const teilNeu = S => { const c = document.createElement("canvas"); S.box.appendChild(c);
+    return { c, x: c.getContext("2d"), seg: [], reihe: [], aussen: [], lw: 1, d: 1, ox: 0, oy: 0, dreh: [0, 0], mitte: [0, 0], winkel: 0, kick: 0, ph1: Math.random() * TAU, ph2: Math.random() * TAU, amp: 1, ampS: 0, alt: "" }; };
+  const richte = (S, T, el) => {
+    const { seg, lw } = SF.striche(el, S.W, S.H), kreis = el.form === "kreis", cx = el.x * S.W, cy = el.y * S.H, M = 80;
+    const kasten = g => [Math.min(g[0], g[2]) - lw, Math.min(g[1], g[3]) - lw, Math.max(g[0], g[2]) + lw, Math.max(g[1], g[3]) + lw];
+    const trifft = (k, m) => k[2] > -m && k[0] < S.W + m && k[3] > -m && k[1] < S.H + m;
+    const nutz = kreis ? seg : seg.filter(g => trifft(kasten(g), M));
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const g of nutz) { const k = kasten(g); x0 = Math.min(x0, k[0]); y0 = Math.min(y0, k[1]); x1 = Math.max(x1, k[2]); y1 = Math.max(y1, k[3]); }
+    if (S.flash) { x0 = -M; y0 = -M; x1 = S.W + M; y1 = S.H + M; }
+    else if (!kreis) { x0 = Math.max(x0, -M); y0 = Math.max(y0, -M); x1 = Math.min(x1, S.W + M); y1 = Math.min(y1, S.H + M); }
+    if (!nutz.length || x1 <= x0) { T.seg = []; T.c.style.display = "none"; return; }
+    T.c.style.display = "";
+    x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.ceil(x1); y1 = Math.ceil(y1);
+    const flaeche = (x1 - x0) * (y1 - y0); let d = pixel(); if (flaeche * d * d > 5e6) d = Math.max(1, Math.sqrt(5e6 / flaeche));
+    const cw = Math.max(1, Math.round((x1 - x0) * d)), ch = Math.max(1, Math.round((y1 - y0) * d));
+    if (T.c.width !== cw || T.c.height !== ch) { T.c.width = cw; T.c.height = ch; }
+    T.c.style.width = (cw / d) + "px"; T.c.style.height = (ch / d) + "px"; T.c.style.left = x0 + "px"; T.c.style.top = y0 + "px";
+    T.ox = x0; T.oy = y0; T.d = d; T.lw = lw; T.kreis = kreis; T.form = el.form;
+    T.seg = nutz.map(([a, b, c2, e2, al]) => [a - x0, b - y0, c2 - x0, e2 - y0, al]);
+    const mid = g => [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2], sicht = T.seg.map(g => { const [mx, my] = mid(g); return mx + x0 >= 0 && mx + x0 <= S.W && my + y0 >= 0 && my + y0 <= S.H; });
+    const vis = T.seg.filter((_, i) => sicht[i]);
+    T.sichtOben = vis.length ? Math.min(...vis.map(g => Math.min(g[1], g[3]))) + y0 : 0;
+    const mm = vis.length ? vis.map(mid).reduce((t, p) => [t[0] + p[0] / vis.length, t[1] + p[1] / vis.length], [0, 0]) : [cx - x0, cy - y0];
+    T.mitte = mm; T.form0 = [cx - x0, cy - y0]; T.dreh = kreis ? T.form0 : mm;
+    T.c.style.transformOrigin = `${T.dreh[0].toFixed(2)}px ${T.dreh[1].toFixed(2)}px`;
+    const weit = Math.max(60, ...vis.map(g => Math.max(Math.hypot(g[0] - mm[0], g[1] - mm[1]), Math.hypot(g[2] - mm[0], g[3] - mm[1]))));
+    T.amp = Math.min(1.3, 9 / weit * 180 / Math.PI); T.ampS = Math.min(.008, 4 / weit);
+    const n = T.seg.length;
+    if (kreis) {
+      const wi = T.seg.map(g => { const [mx, my] = mid(g); return Math.atan2(my - T.form0[1], mx - T.form0[0]); });
+      const idx = T.seg.map((_, i) => i).filter(i => sicht[i]).sort((a, b) => wi[a] - wi[b]);
+      if (idx.length > 1) {
+        let luecke = -1, bei = 0;
+        idx.forEach((i, k) => { const j = idx[(k + 1) % idx.length], dd = ((wi[j] - wi[i]) % TAU + TAU) % TAU; if (dd > luecke) { luecke = dd; bei = (k + 1) % idx.length; } });
+        const bogen = idx.slice(bei).concat(idx.slice(0, bei));
+        const rechtsZuerst = mid(T.seg[bogen[0]])[0] >= mid(T.seg[bogen[bogen.length - 1]])[0];
+        if (!rechtsZuerst) bogen.reverse();
+        T.reihe = new Array(n).fill(1); bogen.forEach((i, k) => { T.reihe[i] = k / (bogen.length - 1); });
+      } else T.reihe = new Array(n).fill(0);
+    } else {
+      const erst = mid(T.seg[0])[0], letzt = mid(T.seg[n - 1])[0], vorwaerts = erst >= letzt;
+      T.reihe = T.seg.map((_, i) => n > 1 ? (vorwaerts ? i : n - 1 - i) / (n - 1) : 0);
+    }
+    const rand = T.seg.map(g => { const [mx, my] = mid(g), X = mx + x0, Y = my + y0; return Math.min(S.W - X, Y, X, S.H - Y); });
+    const ord = rand.map((r, i) => i).sort((a, b) => rand[a] - rand[b]); T.aussen = new Array(n); ord.forEach((i, k) => { T.aussen[i] = n > 1 ? k / (n - 1) : 0; });
+    T.alt = "";
+  };
+  const lageStrahlen = () => {
+    for (const S of STR) {
+      const els = (hoch ? S.lage.hoch : S.lage.quer) || [];
+      S.W = S.host.clientWidth; S.H = S.host.offsetHeight;
+      S.an = els.length > 0 && S.W > 0 && S.H > 0; S.box.style.display = S.an ? "" : "none";
+      while (S.teile.length > els.length) S.teile.pop().c.remove();
+      if (!S.an) continue;
+      S.farbe = (getComputedStyle(S.box).getPropertyValue("--strich") || "").trim() || FARBE;
+      els.forEach((el, i) => richte(S, S.teile[i] || (S.teile[i] = teilNeu(S)), el));
+      const hostTop = S.host.getBoundingClientRect().top + scrollY;
+      S.top = hostTop + Math.max(0, Math.min(...S.teile.map(T => T.sichtOben)));
+      S.gemalt = -1;
     }
   };
-  const maleAus = (A, q, atem) => { if (!A.an) return;
-    maleAcht(A.c, A.x, A.w, A.h, MX8, MY8, A.cx, A.cy, A.sk, atem, A.zonen.length ? { zonen: A.zonen } : null, 1, A.name, { q, s0: A.s0, s1: A.s1, rueck: A.rueck, halb: A.halb, fenster: A.fenster }, A.farbe); };
+  const FLASH = { staffel: .46, strich: .62, flug: .09, dauer: 1.3, winkel: 24 };
+  const zurueck = u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
+  const maleTeil = (S, T, q, fl, th) => {
+    const x = T.x, d = T.d; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, T.c.width, T.c.height);
+    if (!T.seg.length) return;
+    x.lineCap = "round"; x.lineWidth = Math.max(d, T.lw * d);
+    const co = th ? Math.cos(th) : 1, si = th ? Math.sin(th) : 0, [px, py] = T.form0, W2 = Math.max(S.W, S.H);
+    for (let i = 0; i < T.seg.length; i++) {
+      let [x1, y1, x2, y2, e] = T.seg[i], f = 1, g = 1, dx = 0, dy = 0;
+      if (fl != null) {
+        const u = klemm((fl - T.aussen[i] * FLASH.staffel) / FLASH.strich);
+        if (u <= 0) continue;
+        f = Math.max(.05, zurueck(u)); g = sanft(u * 1.7);
+        const mx = (x1 + x2) / 2 - T.mitte[0], my = (y1 + y2) / 2 - T.mitte[1], ll = Math.hypot(mx, my) || 1, weg = (1 - (1 - (1 - u) ** 3)) * FLASH.flug * W2;
+        dx = mx / ll * weg; dy = my / ll * weg;
+      } else if (q < 1) { g = sanft((q * 1.4 - T.reihe[i]) / .4); if (g <= 0) continue; f = .45 + .55 * g; }
+      e *= g; if (e <= .003) continue;
+      if (f !== 1) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; x1 = mx + (x1 - mx) * f; y1 = my + (y1 - my) * f; x2 = mx + (x2 - mx) * f; y2 = my + (y2 - my) * f; }
+      x1 += dx; x2 += dx; y1 += dy; y2 += dy;
+      if (th) { const r = (X, Y) => [px + (X - px) * co - (Y - py) * si, py + (X - px) * si + (Y - py) * co]; [x1, y1] = r(x1, y1); [x2, y2] = r(x2, y2); }
+      strich(x, x1 * d, y1 * d, x2 * d, y2 * d, S.farbe, e, x.lineWidth);
+    }
+  };
+  const maleFlaeche = (S, q, fl, th) => { for (const T of S.teile) maleTeil(S, T, q, fl, th); };
+  const setzeLage = (T, k) => { if (k !== T.alt) { T.alt = k; T.c.style.transform = k; } };
+  const strahlenStill = () => { for (const S of STR) { if (!S.an) continue; maleFlaeche(S, 1, null, 0); S.gemalt = 1; for (const T of S.teile) setzeLage(T, ""); } };
+  window.StrahlenSeite = { STR, ruhe: an => { strahlenRuhe = !!an; if (an) strahlenStill(); }, neu: () => { lageStrahlen(); if (strahlenRuhe) strahlenStill(); } };
   const refWorte = () => {
     const ctx = document.createElement("canvas").getContext("2d");
     $$(".ref-wort").forEach(svg => {
@@ -279,25 +253,27 @@
   };
   const lageRest = () => {
     if (spurEl && LB.length) {
-      const j = LB[0].jahr, r = LB[0].rolle.parentNode;
+      const j = LB[0].jahr, un = LB[0].unten;
       zb.sticky = getComputedStyle(spurEl).position === "absolute";
       const jUnten = spurEl.offsetTop + j.offsetTop + j.offsetHeight;
       const luft = Math.min(40, Math.max(18, innerHeight * .034));
-      const bandH = Math.max(60, spurEl.offsetTop + r.offsetTop - jUnten - luft);
+      const bandH = Math.max(60, spurEl.offsetTop + un.offsetTop - jUnten - luft);
       zeitBand.style.top = jUnten + "px"; zeitBand.style.height = bandH + "px";
       zb.w = zeitBand.offsetWidth; zb.h = bandH;
+      LB.forEach(o => { if (!zb.sticky || !hoch) { o.st.style.removeProperty("--bild-b"); return; }
+        const frei = innerHeight - (spurEl.offsetTop + o.unten.offsetTop + o.unten.offsetHeight + 18) - 72;
+        o.st.style.setProperty("--bild-b", klemm(frei * .8, 64, 170).toFixed(1) + "px"); });
       LB.forEach(o => { o.links = o.st.offsetLeft; o.mitte = o.links + o.jahr.offsetLeft + o.jahr.offsetWidth / 2; o.alt = ""; o.lesbar = null;
-        const bi = $(".station-bild", o.st); o.bildL = bi ? bi.offsetLeft : 0; o.bildR = bi ? bi.offsetLeft + bi.offsetWidth : 0; });
+        const bi = o.bild; o.bildL = bi ? o.unten.offsetLeft + bi.offsetLeft : 0; o.bildR = bi ? o.bildL + bi.offsetWidth : 0; });
       const Wf = html.clientWidth;
       zb.rein = hoch ? .64 : .70; zb.halteBei = hoch ? .38 : .46; zb.raus = hoch ? .36 : .40;
       zb.x0 = zb.rein * Wf - LB[0].mitte; zb.weg = Math.max(1, LB[LB.length - 1].mitte + zb.x0 - zb.raus * Wf);
       zb.halt = [0, ...LB.map(o => klemm((zb.x0 - (zb.halteBei * Wf - o.mitte)) / zb.weg)), 1];
-      const titel = $(".woher-kopf .h2 .zeile > span"), pb = woherPerson && $("img", woherPerson);
-      zb.titelR = titel ? titel.getBoundingClientRect().right : 0;
+      const pb = woherPerson && $("img", woherPerson);
       zb.personL = pb && getComputedStyle(woherPerson).display !== "none" ? pb.getBoundingClientRect().left + pb.getBoundingClientRect().width * .04 : Wf;
       zb.top = woher.getBoundingClientRect().top + scrollY; zb.lauf = Math.max(1, woher.offsetHeight - innerHeight);
     }
-    lageRef(); lageAus();
+    lageRef(); lageStrahlen();
   };
   const navEl = $("#nav"), flaechenLagen = [];
   const warumEl = $(".warum"), warumBuehne = $(".warum-buehne"), wk = { top: 0, h: 1, w: 1, p: { p: 0, v: 0 }, voll: !bewegt, alt: "" };
@@ -309,9 +285,8 @@
   addEventListener("scroll", navZustand, { passive: true });
   const stillMalen = () => {
     mass(); lageRest(); navLagen(); navZustand();
-    maleBogen(null, 0);
     if (zeitStift && zb.w > 1) maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: 0, jetzt: 0, breit: 1, q: 1 });
-    for (const A of AUS) maleAus(A, 1, null);
+    strahlenStill();
   };
   if (!bewegt) {
     belegeFertig();
@@ -334,7 +309,8 @@
   const haltung = $("[data-lesen]"), halt = { p: 0, v: 0, alt: [] };
   let haltWoerter = [];
   if (haltung) haltWoerter = teileWoerter(haltung);
-  const zband = { pb: 0, f: { p: 0, v: 0 }, sicht: false };
+  const zband = { pb: 0, f: { p: 0, v: 0 }, sicht: false, alt: "", gemalt: "" };
+  LB.forEach(o => { o.wy = { p: 0, v: 0 }; o.wyAlt = ""; });
   const stSek = $(".stimmen"), stBuehne = $(".stimmen-buehne"), stSpur = $(".stimmen-spur");
   const stInnen = $$(".stimme-innen"), stWer = $$(".stimme-wer"), stTakt = $$(".stimmen-takt i");
   const sti = { an: false, top: 0, lauf: 1, w: 1, f: { p: 0, v: 0 }, alt: "" };
@@ -347,41 +323,40 @@
   VOR.push(() => {
     const jetzt = performance.now(), dt = Math.min(1 / 30, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
     const y = scrollY;
-    schub.ziel = klemm(Math.abs(lenis.velocity || 0) / 38);
-    feder(schub, schub.ziel, 70, .45, dt);
+    schub.ziel = Math.min(.6, Math.abs(lenis.velocity || 0) / 60);
+    feder(schub, schub.ziel, 14, 1, dt);
     const sv = Math.max(-.12, schub.p), sp = Math.max(0, sv);
     const roh = klemm(y - heroTop, 0, HH);
     feder(tiefe, roh, 160, 1, dt);
     if (Math.abs(tiefe.p - roh) < .05 && Math.abs(tiefe.v) < .05) { tiefe.p = roh; tiefe.v = 0; }
     const sicht = y < heroTop + HH;
-    if (sicht !== heroSichtbar) { heroSichtbar = sicht; if (bogenEl) bogenEl.style.visibility = sicht ? "" : "hidden"; }
+    if (sicht !== heroSichtbar) heroSichtbar = sicht;
     if (sicht) {
       const ty = tiefe.p, kx = `${ty.toFixed(1)}`;
       if (kx !== kopfAlt) { kopfAlt = kx;
-        if (held) held.style.transform = `translate3d(0,${(ty * .3).toFixed(1)}px,0)`;
-        if (bogenEl) bogenEl.style.transform = `translate3d(0,${(ty * .14).toFixed(1)}px,0)`; }
-      const at = bogenAtem, tempo = 1 + .8 * sp;
-      at.p1 += dt * TAU / 5.2 * tempo; at.p2 += dt * TAU / 4.4 * tempo; at.p3 += dt * TAU / 6.5 * tempo; at.pb += dt * TAU / 6;
-      at.k = .42 * (1 + 1.6 * sp);
-      maleBogen(at, ty * .14);
+        if (held) held.style.transform = ty ? `translate3d(0,${(-ty * .12).toFixed(1)}px,0)` : "";
+        if (person) person.style.transform = ty ? `translate3d(0,${(ty * .08).toFixed(1)}px,0)` : ""; }
     }
     if (spurEl && zb.sticky) {
       const roh2 = klemm((y - zb.top) / zb.lauf);
-      feder(zband.f, roh2, 150, 1, dt);
+      feder(zband.f, roh2, 48, 1, dt);
       if (Math.abs(zband.f.p - roh2) < 1e-5 && Math.abs(zband.f.v) < 1e-5) { zband.f.p = roh2; zband.f.v = 0; }
       const imBild = y > zb.top - H * 1.1 && y < zb.top + zb.lauf + H * 1.1;
       if (imBild) {
         let p = klemm(zband.f.p);
         if (zb.halt && !window.SCHWUNG_OHNE_HALT) { const K = zb.halt; let j = 0; while (j < K.length - 2 && p > K[j + 1]) j++;
           const a = K[j], b = K[j + 1]; if (b > a) p = a + (b - a) * sanft(klemm(((p - a) / (b - a) - .16) / .68)); }
-        const X = zb.x0 - p * zb.weg, neig = -7 * sv;
-        spurEl.style.transform = `translate3d(${X.toFixed(1)}px,0,0) skewX(${neig.toFixed(2)}deg)`;
+        const X = zb.x0 - p * zb.weg, neig = -4 * sv;
+        const sk = `${X.toFixed(1)}|${neig.toFixed(2)}`;
+        if (sk !== zband.alt) { zband.alt = sk; spurEl.style.transform = `translate3d(${X.toFixed(1)}px,0,0) skewX(${neig.toFixed(2)}deg)`; }
         if (woherPerson) woherPerson.style.transform = `translate3d(${(-p * .025 * W).toFixed(1)}px,0,0)`;
         for (const o of LB) {
           const q = hoch ? klemm((.64 * W - (o.mitte + X)) / (.24 * W)) : klemm((.66 * W - (o.mitte + X)) / (.2 * W)) * .99;
           const f = sanft(q / .8), r1 = hoch ? sanft((q - .35) / .4) : sanft((q - .3) / .35), r2 = hoch ? sanft((q - .5) / .4) : sanft((q - .42) / .35), r3 = hoch ? sanft((q - .6) / .4) : sanft((q - .5) / .4);
-          const lesbar = r3 > .95 && o.links + X + o.bildL > zb.titelR + 12 && o.links + X + o.bildR < zb.personL - 12;
-          if (lesbar !== o.lesbar) { o.lesbar = lesbar; o.st.classList.toggle("lesbar", lesbar); }
+          const lx = o.links + X, lesbar = r3 > .95 && (hoch ? lx > -8 && lx < .5 * W : lx + o.bildL > 8 && lx + o.bildR < zb.personL - 12);
+          if (lesbar !== o.lesbar) { o.lesbar = lesbar; o.st.classList.toggle("lesbar", lesbar); if (!lesbar && o.st.classList.contains("zeigt")) zeigeBild(o, false); }
+          feder(o.wy, welle(o.mitte, X, zb.w, zb.h, sp) * .9, 70, .9, dt);
+          const wy = o.wy.p.toFixed(1); if (wy !== o.wyAlt) { o.wyAlt = wy; o.st.style.transform = `translate3d(0,${wy}px,0)`; }
           const k = `${f.toFixed(3)}|${r1.toFixed(3)}|${r2.toFixed(3)}|${r3.toFixed(3)}`; if (k === o.alt) continue; o.alt = k;
           o.voll.style.transform = `translate3d(${((f - 1) * 101).toFixed(2)}%,0,0)`;
           o.innen.style.transform = `translate3d(${((1 - f) * 101).toFixed(2)}%,0,0)`;
@@ -389,8 +364,9 @@
           o.satz.style.transform = `translate3d(0,${((1 - r2) * 115).toFixed(1)}%,0)`;
           if (o.text) o.text.style.transform = `translate3d(0,${((1 - r3) * 115).toFixed(1)}%,0)`;
         }
-        zband.pb += dt * .35 * (1 + sp);
-        if (zeitStift) maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp });
+        zband.pb += dt * .5 * sp;
+        const bk = `${X.toFixed(1)}|${sp.toFixed(3)}|${zband.pb.toFixed(3)}`;
+        if (zeitStift && bk !== zband.gemalt) { zband.gemalt = bk; maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp }); }
       }
     }
     if (rs.an && rs.sicht) {
@@ -419,15 +395,42 @@
       const p = klemm(wk.p.p), r = Math.pow(p, 1.15) * Math.hypot(wk.w, wk.h) * 1.01, k = p >= .999 ? "none" : `circle(${r.toFixed(1)}px at 0% 100%)`;
       if (k !== wk.alt) { wk.alt = k; warumBuehne.style.clipPath = k; }
       const voll = p > .97; if (voll !== wk.voll) { wk.voll = voll; navZustand(); }
+      if (p > .985) for (const S of STR) if (S.flash && S.flash.t0 < 0 && S.sicht && S.an) { S.flash.t0 = jetzt; S.flash.th.p = FLASH.winkel; S.flash.th.v = 0; }
     }
-    for (const A of AUS) {
-      if (!A.an || !A.sicht) continue;
-      const top = A.top - y;
-      feder(A.q, klemm((H * .95 - top) / (H * .45)), 38, 1, dt);
-      const at = A.atem, tempo = 1 + .6 * sp;
-      at.p1 += dt * TAU / 4.5 * tempo; at.p2 += dt * TAU / 3.8 * tempo; at.p3 += dt * TAU / 6 * tempo; at.pb += dt * TAU / 5.5;
-      at.k = .5 * (1 + 1.2 * sp) * (A.ruhig ? .5 : 1);
-      maleAus(A, klemm(A.q.p), at);
+    if (!strahlenRuhe) for (const S of STR) {
+      if (!S.an || !S.sicht) continue;
+      if (S.flash) {
+        const F = S.flash;
+        if (F.t0 < 0) { if (S.gemalt !== 0) { maleFlaeche(S, 0, null, 0); S.gemalt = 0; } continue; }
+        const t = (jetzt - F.t0) / 1000;
+        if (!F.fertig) {
+          feder(F.th, 0, 34, .62, dt);
+          maleFlaeche(S, 1, t, F.th.p * Math.PI / 180);
+          if (t > FLASH.dauer && Math.abs(F.th.p) < .05 && Math.abs(F.th.v) < .5) { F.fertig = true; maleFlaeche(S, 1, null, 0); S.gemalt = 1; }
+          continue;
+        }
+        if (S.gemalt !== 1) { maleFlaeche(S, 1, null, 0); S.gemalt = 1; }
+      } else {
+        S.ziel = Math.max(S.ziel, klemm((H * .96 - (S.top - y)) / (H * .3)));
+        feder(S.q, S.ziel, 16, 1, dt);
+        if (Math.abs(S.q.p - S.ziel) < 1e-4 && Math.abs(S.q.v) < 1e-4) { S.q.p = S.ziel; S.q.v = 0; }
+        const q = klemm(S.q.p);
+        if (Math.abs(q - S.gemalt) > 1e-4) {
+          if (S.gemalt < .02 && q >= .02) for (const T of S.teile) if (T.kreis) T.kick = 16;
+          maleFlaeche(S, q, null, 0); S.gemalt = q; }
+        if (q < .02) continue;
+      }
+      for (const T of S.teile) {
+        if (T.kreis) {
+          T.kick *= Math.exp(-dt * .8);
+          T.winkel = (T.winkel + dt * (360 / 121 * (1 + 2.5 * sp) + T.kick)) % 360;
+          setzeLage(T, `rotate(${T.winkel.toFixed(3)}deg)`);
+        } else {
+          T.ph1 += dt * TAU / 10.5 * (1 + .8 * sp); T.ph2 += dt * TAU / 7.5 * (1 + .5 * sp);
+          const A = T.amp * .55 * (1 + .6 * sp), th = A * Math.sin(T.ph1), sc = 1 + T.ampS * Math.sin(T.ph2);
+          setzeLage(T, `rotate(${th.toFixed(3)}deg) scale(${sc.toFixed(5)})`);
+        }
+      }
     }
     if (haltung) { const r0 = klemm((klemm(wk.p.p) - .22) / .6);
       feder(halt, r0, 90, 1, dt); const N = haltWoerter.length, Lw = 3, hp = klemm(halt.p);
@@ -458,9 +461,9 @@
   });
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.target === refSek) rs.sicht = e.isIntersecting;
-    else { const A = AUS.find(A => A.el === e.target); if (A) A.sicht = e.isIntersecting; }
+    else { const S = STR.find(S => S.host === e.target); if (S) S.sicht = e.isIntersecting; }
   }), { rootMargin: "160px 0px" });
-  if (refSek) io.observe(refSek); AUS.forEach(A => io.observe(A.el));
+  if (refSek) io.observe(refSek); STR.forEach(S => io.observe(S.host));
   html.classList.add("bereit");
   belegeStart(); linienNeu(true);
   const navEin = $$(".nav [data-ein]");
@@ -473,17 +476,16 @@
   const tl = gsap.timeline({ delay: .3, defaults: { ease: "expo.out" } });
   tl.fromTo(".held-zeile > span", { yPercent: 104, y: 0 }, { yPercent: 0, y: 0, duration: 1.6, stagger: .12 })
     .fromTo(personBild, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1.8, onStart: () => { person.style.opacity = 1; } }, .35)
-    .fromTo(".hero-unten [data-ein]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, stagger: .1, ease: "power3.out" }, .9)
-    .to(bogenAuf, { q: 1, duration: 2.6, ease: "power2.inOut" }, 1.1);
+    .fromTo(".hero-unten [data-ein]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, stagger: .1, ease: "power3.out" }, .9);
   $$("[data-zeilen]").forEach(h => {
     const z = $$(".zeile > span", h);
-    gsap.fromTo(z, { yPercent: 108, y: 0 }, { yPercent: 0, y: 0, duration: 1.35, ease: "expo.out", stagger: .1,
+    gsap.fromTo(z, { yPercent: 108, y: 0 }, { yPercent: 0, y: 0, duration: 1.6, ease: "power3.out", stagger: .1,
       scrollTrigger: { trigger: h, start: "top 88%", once: true } });
   });
   ScrollTrigger.batch("[data-auftritt]", {
     start: "top 90%", once: true,
     onEnter: els => {
-      gsap.to(els, { opacity: 1, y: 0, duration: 1.2, ease: "power3.out", stagger: .12, overwrite: true });
+      gsap.to(els, { opacity: 1, y: 0, duration: 1.45, ease: "power2.out", stagger: .12, overwrite: true });
       els.forEach(el => el.classList.add("an"));
     },
   });
@@ -538,6 +540,15 @@
     el.addEventListener("pointerleave", () => { m.tx = 0; m.ty = 0; });
     magnete.push(m);
   });
+  function zeigeBild(o, an) {
+    o.st.classList.toggle("zeigt", an);
+    if (o.knopf) { o.knopf.setAttribute("aria-expanded", an ? "true" : "false"); const t = $("span", o.knopf); if (t) t.textContent = an ? "Bild ausblenden" : "Bild zeigen"; }
+  }
+  LB.forEach(o => o.st.addEventListener("click", e => {
+    if (matchMedia("(hover: hover)").matches && !(o.knopf && o.knopf.contains(e.target))) return;
+    if (!o.st.classList.contains("lesbar")) return;
+    const an = !o.st.classList.contains("zeigt"); LB.forEach(p => { if (p !== o && p.st.classList.contains("zeigt")) zeigeBild(p, false); }); zeigeBild(o, an);
+  }));
   const schliesseMenue = menue(lenis);
   formular(gsap);
   unterschriften(); karten(); navKnopf();
