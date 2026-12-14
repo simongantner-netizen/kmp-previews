@@ -31,27 +31,38 @@
       for (let i = 0; i < seg.length; i++) for (let j = i + 1; j < Math.min(seg.length, i + 1 + fenster); j++) if (kreuzt(seg[i], seg[j])) { kuerzen(seg[i], .9); kuerzen(seg[j], .9); frei = false; }
       if (frei) break; }
     z.kreuz += zaehle(seg, fenster); };
-  const WELLE_KOPPLUNG = .5;
-  const welleLam = cssW => Math.max(760, cssW * 1.05);
-  const welleAmp = sp => .17 * (1 + .45 * (sp || 0));
-  const welle = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.sin(TAU * (X + WELLE_KOPPLUNG * off) / welleLam(cssW) + .7);
-  const welleSteig = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.cos(TAU * (X + WELLE_KOPPLUNG * off) / welleLam(cssW) + .7) * TAU / welleLam(cssW);
+  const BAND_VORGABE = { y: null, h: null, amp: .17, wellen: null, phase: .7, lang: .56, anzahl: null, dreh: .72, staerke: .014, deckkraft: 1, tempo: .5, reiten: .9 };
+  let ZL = window.ZeitstrahlLagen || {};
+  const bandWert = k => { const b = ZL.band && ZL.band[W > 900 ? "quer" : "hoch"]; const v = b && b[k]; return v == null ? BAND_VORGABE[k] : v; };
+  const welleLam = cssW => { const n = bandWert("wellen"); return n ? cssW / n : Math.max(760, cssW * 1.05); };
+  const welleAmp = sp => bandWert("amp") * (1 + .45 * (sp || 0));
+  const welle = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.sin(TAU * (X + bandWert("tempo") * off) / welleLam(cssW) + bandWert("phase"));
+  const welleSteig = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.cos(TAU * (X + bandWert("tempo") * off) / welleLam(cssW) + bandWert("phase")) * TAU / welleLam(cssW);
+  const bandReserve = cssH => window.ZEITBAND_OHNE_RESERVE ? 0 : Math.ceil(Math.max(0, cssH * welleAmp(.6) + .58 * cssH * bandWert("lang") + Math.max(1.2, cssH * bandWert("staerke")) - cssH / 2) + 3);
   const maleSpur = (c, x, cssW, cssH, o) => {
-    const d = pixel(), w = Math.round(cssW * d), h = Math.round(cssH * d);
-    if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const d = pixel(), res = bandReserve(cssH), w = Math.round(cssW * d), h = Math.round((cssH + 2 * res) * d);
+    if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.top = -res + "px"; c.style.height = (cssH + 2 * res) + "px"; }
+    zb.res = res;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-    const gap = Math.max(15, cssH * .07) * d, lam = welleLam(cssW) * d, Q = h, lang = Q * .56, lw = Math.max(1.2 * d, Q * .014);
+    const n = bandWert("anzahl"), gap = (n ? cssW / n : Math.max(15, cssH * .07)) * d, lam = welleLam(cssW) * d, Q = cssH * d, lang = Q * bandWert("lang"),
+      lw = Math.max(1.2 * d, Q * bandWert("staerke")), dk = bandWert("deckkraft"), drehMax = bandWert("dreh");
     const off = o.off * d, jetzt = o.jetzt * d, breit = Math.max(1, o.breit * d), rand = .06 * w;
     const k0 = Math.floor((-off - lang) / gap), k1 = Math.ceil((w - off + lang) / gap), seg = [];
     for (let k = k0; k <= k1; k++) {
       const X = k * gap, sx = off + X;
-      const Y = Q / 2 + welle(X / d, o.off, cssW, cssH, o.sp) * d, tg = Math.atan(welleSteig(X / d, o.off, cssW, cssH, o.sp));
-      const dreh = (.5 + .5 * Math.sin(TAU * X / (lam * 1.3) - .4 - (o.pb || 0))) * .72;
+      const Y = res * d + Q / 2 + welle(X / d, o.off, cssW, cssH, o.sp) * d, tg = Math.atan(welleSteig(X / d, o.off, cssW, cssH, o.sp));
+      const dreh = (.5 + .5 * Math.sin(TAU * X / (lam * 1.3) - .4 - (o.pb || 0))) * drehMax;
       const g = o.q === 1 ? 1 : sanft((jetzt - sx) / breit + .5);
-      const e = (.2 + .8 * g) * Math.min(1, sx / rand, (w - sx) / rand); if (e <= .003) continue;
-      const a = tg + Math.PI / 2 - dreh, l = lang * (.4 + .6 * g), dx = Math.cos(a) * l / 2, dy = Math.sin(a) * l / 2;
+      let e = dk * (.2 + .8 * g) * Math.min(1, sx / rand, (w - sx) / rand); if (e <= .003) continue;
+      let a = tg + Math.PI / 2 - dreh, l = lang * (.4 + .6 * g);
+      if (o.hv) { const ddx = o.hv.x * d - sx, ddy = o.hv.y * d - Y, ss = o.hv.s * d, mg = o.hv.i * Math.exp(-(ddx * ddx + ddy * ddy) / (2 * ss * ss));
+        if (Math.abs(mg) > .004) { let del = Math.atan2(ddy, ddx) - a; del = ((del + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2;
+          a += Math.max(-1, Math.min(1, del / (10 * Math.PI / 180))) * (10 * Math.PI / 180) * mg; l *= 1 + .16 * mg; e = Math.min(1, e * (1 + .3 * Math.max(0, mg))); } }
+      const dx = Math.cos(a) * l / 2, dy = Math.sin(a) * l / 2;
       seg.push([sx - dx, Y - dy, sx + dx, Y + dy, e]); }
     entwirren(seg, 10, "zeit");
+    zb.seg = seg.map(g => [g[0] / d, g[1] / d - res, g[2] / d, g[3] / d - res, g[4]]);
+    zb.lw = lw / d;
     x.lineCap = "round";
     for (const [x1, y1, x2, y2, e] of seg) strich(x, x1, y1, x2, y2, FARBE, e, lw);
   };
@@ -115,9 +126,10 @@
   const woher = $(".woher"), spurEl = $(".zeit-spur"), zeitBand = $(".zeit-band"), zeitC = $("canvas[data-zeitband]"), zeitStift = zeitC && zeitC.getContext("2d");
   const woherPerson = $(".woher-person");
   const LB = $$(".station").map(st => ({ st, jahr: $(".station-jahr", st), voll: $(".jahr-voll", st), innen: $(".jahr-voll > span", st),
-    unten: $(".station-unten", st), bild: $(".station-bild", st), knopf: $(".station-knopf", st),
+    jahrText: ($(".jahr-geist", st) || {}).textContent, unten: $(".station-unten", st), bild: $(".station-bild", st), knopf: $(".station-knopf", st),
     rolle: $(".station-rolle > span", st), satz: $(".station-satz > span", st), text: $(".station-text > span", st), mitte: 0, alt: "" }));
-  const zb = { w: 1, h: 1, top: 0, lauf: 1, x0: 0, weg: 1, sticky: false, halt: null };
+  const zb = { w: 1, h: 1, top: 0, lauf: 1, x0: 0, weg: 1, sticky: false, halt: null, res: 0 };
+  let messLeinwand = null; const messKontext = () => (messLeinwand || (messLeinwand = document.createElement("canvas").getContext("2d")));
   const SF = window.StrahlenFormen, LAGEN = window.StrahlenLagen || {};
   const TRAEGER = { kopf: ".hero", warum: ".warum-buehne", ansatz: ".ansatz", angebot: ".angebot", ueber: ".ueber", woher: ".woher-buehne",
     wirkung: ".wirkung", referenzen: ".ref-buehne", stimmen: ".stimmen-buehne", kontakt: ".kontakt", fuss: ".fuss" };
@@ -133,7 +145,8 @@
     return { c, x: c.getContext("2d"), seg: [], reihe: [], aussen: [], lw: 1, d: 1, ox: 0, oy: 0, dreh: [0, 0], mitte: [0, 0], winkel: 0, kick: 0, ph1: Math.random() * TAU, ph2: Math.random() * TAU, amp: 1, ampS: 0, alt: "" }; };
   const richte = (S, T, el) => {
     const { seg, lw } = SF.striche(el, S.W, S.H), kreis = el.form === "kreis", cx = el.x * S.W, cy = el.y * S.H, M = 80;
-    const kasten = g => [Math.min(g[0], g[2]) - lw, Math.min(g[1], g[3]) - lw, Math.max(g[0], g[2]) + lw, Math.max(g[1], g[3]) + lw];
+    const pad = .25 * Math.max(0, ...seg.map(g => Math.hypot(g[2] - g[0], g[3] - g[1]) / 2)) + 2;
+    const kasten = g => [Math.min(g[0], g[2]) - lw - pad, Math.min(g[1], g[3]) - lw - pad, Math.max(g[0], g[2]) + lw + pad, Math.max(g[1], g[3]) + lw + pad];
     const trifft = (k, m) => k[2] > -m && k[0] < S.W + m && k[3] > -m && k[1] < S.H + m;
     const nutz = kreis ? seg : seg.filter(g => trifft(kasten(g), M));
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -193,7 +206,30 @@
   };
   const FLASH = { staffel: .46, strich: .62, flug: .09, dauer: 1.3, winkel: 24 };
   const zurueck = u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
-  const maleTeil = (S, T, q, fl, th) => {
+  const MAUS = { sigma: 95, dreh: 10 * Math.PI / 180, lang: .16, kraft: .3 };
+  const mausFein = bewegt && matchMedia("(pointer: fine)").matches;
+  const abstandRechteck = (px, py, r) => Math.hypot(Math.max(r[0] - px, 0, px - r[2]), Math.max(r[1] - py, 0, py - r[3]));
+  const zuHost = (T, lx, ly) => { const t = T.cssTh || 0, k = T.cssSc || 1, [ox, oy] = T.dreh, u = (lx - ox) * k, v = (ly - oy) * k;
+    return [T.ox + ox + u * Math.cos(t) - v * Math.sin(t), T.oy + oy + u * Math.sin(t) + v * Math.cos(t)]; };
+  const vonHost = (T, hx, hy) => { const t = -(T.cssTh || 0), k = T.cssSc || 1, [ox, oy] = T.dreh, u = hx - T.ox - ox, v = hy - T.oy - oy;
+    return [ox + (u * Math.cos(t) - v * Math.sin(t)) / k, oy + (u * Math.sin(t) + v * Math.cos(t)) / k]; };
+  const luftZurSchrift = (T, x1, y1, x2, y2, texte, lw) => { let m = 1e9;
+    for (let k = 0; k <= 8; k++) { const u = k / 8, [hx, hy] = zuHost(T, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u); for (const r of texte) m = Math.min(m, abstandRechteck(hx, hy, r)); }
+    return m - lw / 2 - 16; };
+  const mausStrich = (T, x1, y1, x2, y2, e, hv, lw) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ddx = hv.x - mx, ddy = hv.y - my;
+    let g = hv.i * Math.exp(-(ddx * ddx + ddy * ddy) / (2 * hv.s * hv.s)) * (window.STRAHLEN_MAUS_STAERKE || 1);
+    if (Math.abs(g) < .004) return null;
+    const hl = Math.hypot(x2 - x1, y2 - y1) / 2;
+    if (!window.STRAHLEN_MAUS_OHNE_SCHUTZ && hv.texte && hv.texte.length) {
+      const erlaubt = Math.max(0, luftZurSchrift(T, x1, y1, x2, y2, hv.texte, lw) - 2), proG = hl * (MAUS.lang + 1.25 * MAUS.dreh) + 1;
+      g = Math.sign(g) * Math.min(Math.abs(g), erlaubt / proG); }
+    let del = Math.atan2(ddy, ddx) - Math.atan2(y2 - y1, x2 - x1); del = ((del + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2;
+    const rot = Math.max(-1, Math.min(1, del / MAUS.dreh)) * MAUS.dreh * g, f = 1 + MAUS.lang * g, co = Math.cos(rot), si = Math.sin(rot);
+    const hx = (x2 - x1) / 2 * f, hy = (y2 - y1) / 2 * f, rx = hx * co - hy * si, ry = hx * si + hy * co;
+    return [mx - rx, my - ry, mx + rx, my + ry, Math.min(1, e * (1 + MAUS.kraft * Math.max(0, g)))]; };
+  const maleTeil = (S, T, q, fl, th, hv) => {
+    const mit = window.StrahlenMitschnitt ? (T.mitschnitt = []) : null;
     const x = T.x, d = T.d; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, T.c.width, T.c.height);
     if (!T.seg.length) return;
     x.lineCap = "round"; x.lineWidth = Math.max(d, T.lw * d);
@@ -211,13 +247,15 @@
       if (f !== 1) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; x1 = mx + (x1 - mx) * f; y1 = my + (y1 - my) * f; x2 = mx + (x2 - mx) * f; y2 = my + (y2 - my) * f; }
       x1 += dx; x2 += dx; y1 += dy; y2 += dy;
       if (th) { const r = (X, Y) => [px + (X - px) * co - (Y - py) * si, py + (X - px) * si + (Y - py) * co]; [x1, y1] = r(x1, y1); [x2, y2] = r(x2, y2); }
+      if (hv) { const m = mausStrich(T, x1, y1, x2, y2, e, hv, T.lw); if (m) [x1, y1, x2, y2, e] = m; }
+      if (mit) mit.push([...zuHost(T, x1, y1), ...zuHost(T, x2, y2), T.lw, i, x1, y1, x2, y2]);
       strich(x, x1 * d, y1 * d, x2 * d, y2 * d, S.farbe, e, x.lineWidth);
     }
   };
   const maleFlaeche = (S, q, fl, th) => { for (const T of S.teile) maleTeil(S, T, q, fl, th); };
   const setzeLage = (T, k) => { if (k !== T.alt) { T.alt = k; T.c.style.transform = k; } };
   const strahlenStill = () => { for (const S of STR) { if (!S.an) continue; maleFlaeche(S, 1, null, 0); S.gemalt = 1; for (const T of S.teile) setzeLage(T, ""); } };
-  window.StrahlenSeite = { STR, ruhe: an => { strahlenRuhe = !!an; if (an) strahlenStill(); }, neu: () => { lageStrahlen(); if (strahlenRuhe) strahlenStill(); } };
+  window.StrahlenSeite = { STR, zuHost, maus: mausFein, ruhe: an => { strahlenRuhe = !!an; if (an) strahlenStill(); }, neu: () => { lageStrahlen(); if (strahlenRuhe) strahlenStill(); } };
   const refWorte = () => {
     const ctx = document.createElement("canvas").getContext("2d");
     $$(".ref-wort").forEach(svg => {
@@ -257,12 +295,29 @@
       zb.sticky = getComputedStyle(spurEl).position === "absolute";
       const jUnten = spurEl.offsetTop + j.offsetTop + j.offsetHeight;
       const luft = Math.min(40, Math.max(18, innerHeight * .034));
-      const bandH = Math.max(60, spurEl.offsetTop + un.offsetTop - jUnten - luft);
-      zeitBand.style.top = jUnten + "px"; zeitBand.style.height = bandH + "px";
+      let bandH = Math.max(60, spurEl.offsetTop + un.offsetTop - jUnten - luft), bandTop = jUnten;
+      if (!window.ZEITBAND_ALTE_LAGE) {
+        let inkUnten = jUnten;
+        try { const geist = $(".jahr-geist", j), cs = getComputedStyle(j), lh = parseFloat(cs.lineHeight), mx = messKontext();
+          mx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = mx.measureText(geist.textContent);
+          if (m.fontBoundingBoxAscent && lh) inkUnten = spurEl.offsetTop + j.offsetTop + geist.offsetTop + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent + Math.max(0, m.actualBoundingBoxDescent || 0); } catch (e) {}
+        const oben = inkUnten + 16, unten = spurEl.offsetTop + un.offsetTop - 16, platz = Math.max(40, unten - oben);
+        const ausdehnung = 2 * bandWert("amp") * (1 + .45 * .6) + 1.16 * bandWert("lang") + 2 * bandWert("staerke");
+        bandH = Math.min(bandH, platz / ausdehnung); bandTop = (oben + unten) / 2 - bandH / 2; zb.inkUnten = inkUnten; }
+      if (zb.sticky && bandWert("h") != null) bandH = bandWert("h") * innerHeight;
+      if (zb.sticky && bandWert("y") != null) bandTop = bandWert("y") * innerHeight - bandH / 2;
+      zeitBand.style.top = bandTop + "px"; zeitBand.style.height = bandH + "px";
       zb.w = zeitBand.offsetWidth; zb.h = bandH;
-      LB.forEach(o => { if (!zb.sticky || !hoch) { o.st.style.removeProperty("--bild-b"); return; }
-        const frei = innerHeight - (spurEl.offsetTop + o.unten.offsetTop + o.unten.offsetHeight + 18) - 72;
-        o.st.style.setProperty("--bild-b", klemm(frei * .8, 64, 170).toFixed(1) + "px"); });
+      LB.forEach(o => { if (!zb.sticky || !hoch) { o.st.style.removeProperty("--bild-b"); }
+        else { const frei = innerHeight - (spurEl.offsetTop + o.unten.offsetTop + o.unten.offsetHeight + 18) - 72;
+          o.st.style.setProperty("--bild-b", klemm(frei * .8, 64, 170).toFixed(1) + "px"); }
+        const L = zb.sticky && ZL.bilder && ZL.bilder[o.jahrText] && ZL.bilder[o.jahrText][hoch ? "hoch" : "quer"], bi = o.bild;
+        if (!bi) return;
+        if (L) { const b = (L.b != null ? L.b * W : bi.getBoundingClientRect().width || 150);
+          Object.assign(bi.style, { left: ((L.dx || 0) * b).toFixed(2) + "px", top: ((L.dy || 0) * b).toFixed(2) + "px", right: "auto", width: b.toFixed(2) + "px",
+            aspectRatio: L.ar ? `1 / ${L.ar}` : "" });
+          const im = $("img", bi); if (im) im.style.objectPosition = `${L.px != null ? L.px : 50}% ${L.py != null ? L.py : 50}%`; }
+        else { ["left", "top", "right", "width", "aspectRatio"].forEach(k => { bi.style[k] = ""; }); const im = $("img", bi); if (im) im.style.objectPosition = ""; } });
       LB.forEach(o => { o.links = o.st.offsetLeft; o.mitte = o.links + o.jahr.offsetLeft + o.jahr.offsetWidth / 2; o.alt = ""; o.lesbar = null;
         const bi = o.bild; o.bildL = bi ? o.unten.offsetLeft + bi.offsetLeft : 0; o.bildR = bi ? o.bildL + bi.offsetWidth : 0; });
       const Wf = html.clientWidth;
@@ -320,6 +375,39 @@
     sti.top = stSek.getBoundingClientRect().top + scrollY; sti.lauf = Math.max(1, stSek.offsetHeight - innerHeight); sti.w = stBuehne.clientWidth;
   };
   let heroSichtbar = true, kopfAlt = "";
+  const neuesHv = () => ({ x: { p: 0, v: 0 }, y: { p: 0, v: 0 }, i: { p: 0, v: 0 }, maus: null, an: false, gemalt: false, texte: [], textZeit: 0 });
+  const texteVon = host => { const r0 = host.getBoundingClientRect(), out = [], rg = document.createRange(), gang = document.createTreeWalker(host, NodeFilter.SHOW_TEXT); let n;
+    while ((n = gang.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest(".strahlen")) continue; rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) if (r.width > 1) out.push([r.left - r0.left, r.top - r0.top, r.right - r0.left, r.bottom - r0.top]); }
+    const kasten = (sel, f) => host.querySelectorAll(sel).forEach(e => { const r = e.getBoundingClientRect(); if (!r.width) return; const k = f ? f(r, e) : [r.left, r.top, r.right, r.bottom]; out.push([k[0] - r0.left, k[1] - r0.top, k[2] - r0.left, k[3] - r0.top]); });
+    kasten(".knopf, .unterschrift canvas"); kasten(".pfeiler-zeile", r => [r.left, r.top, r.right, r.top + 2]);
+    kasten(".fuss-unten", (r, e) => { const cs = getComputedStyle(e); return [r.left + parseFloat(cs.paddingLeft), r.top, r.right - parseFloat(cs.paddingRight), r.top + 2]; });
+    kasten(".feld input, .feld textarea", r => [r.left, r.bottom - 2, r.right, r.bottom]);
+    return out; };
+  const mausFeder = (hv, dt) => {
+    if (hv.an && hv.maus) { if (Math.abs(hv.i.p) < .02) { hv.x.p = hv.maus[0]; hv.y.p = hv.maus[1]; hv.x.v = hv.y.v = 0; }
+      feder(hv.x, hv.maus[0], 34, .85, dt); feder(hv.y, hv.maus[1], 34, .85, dt); }
+    feder(hv.i, hv.an ? 1 : 0, hv.an ? 20 : 8, hv.an ? .85 : .5, dt);
+    return hv.an || Math.abs(hv.i.p) > .003 || Math.abs(hv.i.v) > .003; };
+  function mausTakt(S, jetzt, dt) {
+    const hv = S.hv, r0 = (hv.an || hv.gemalt) ? S.host.getBoundingClientRect() : null;
+    if (hv.an && hv.maus && r0 && (hv.maus[0] < r0.left || hv.maus[0] > r0.right || hv.maus[1] < r0.top || hv.maus[1] > r0.bottom)) hv.an = false;
+    if (!hv.an && !hv.gemalt) return;
+    const aktiv = mausFeder(hv, dt);
+    if (!aktiv) { if (hv.gemalt) { maleFlaeche(S, 1, null, 0); hv.gemalt = false; } hv.i.p = hv.i.v = 0; return; }
+    if (hv.an && jetzt - hv.textZeit > 1200) { hv.texte = texteVon(S.host); hv.textZeit = jetzt; }
+    const s = klemm(.066 * S.W, 70, 130) * MAUS.sigma / 95;
+    for (const T of S.teile) { const [lx, ly] = vonHost(T, hv.x.p - r0.left, hv.y.p - r0.top);
+      maleTeil(S, T, 1, null, 0, { x: lx, y: ly, i: hv.i.p, s: s / (T.cssSc || 1), texte: hv.texte }); }
+    hv.gemalt = true;
+  }
+  const woherBuehne = $(".woher-buehne");
+  if (mausFein && woherBuehne) { zband.hv = neuesHv();
+    woherBuehne.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; zband.hv.maus = [e.clientX, e.clientY]; zband.hv.an = true; }, { passive: true });
+    woherBuehne.addEventListener("pointerleave", () => { zband.hv.an = false; }); }
+  if (mausFein) STR.forEach(S => { S.hv = neuesHv();
+    S.host.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; S.hv.maus = [e.clientX, e.clientY]; if (!S.hv.an) { S.hv.an = true; S.hv.textZeit = 0; } }, { passive: true });
+    S.host.addEventListener("pointerleave", () => { S.hv.an = false; }); });
   VOR.push(() => {
     const jetzt = performance.now(), dt = Math.min(1 / 30, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
     const y = scrollY;
@@ -355,7 +443,7 @@
           const f = sanft(q / .8), r1 = hoch ? sanft((q - .35) / .4) : sanft((q - .3) / .35), r2 = hoch ? sanft((q - .5) / .4) : sanft((q - .42) / .35), r3 = hoch ? sanft((q - .6) / .4) : sanft((q - .5) / .4);
           const lx = o.links + X, lesbar = r3 > .95 && (hoch ? lx > -8 && lx < .5 * W : lx + o.bildL > 8 && lx + o.bildR < zb.personL - 12);
           if (lesbar !== o.lesbar) { o.lesbar = lesbar; o.st.classList.toggle("lesbar", lesbar); if (!lesbar && o.st.classList.contains("zeigt")) zeigeBild(o, false); }
-          feder(o.wy, welle(o.mitte, X, zb.w, zb.h, sp) * .9, 70, .9, dt);
+          feder(o.wy, welle(o.mitte, X, zb.w, zb.h, sp) * bandWert("reiten"), 70, .9, dt);
           const wy = o.wy.p.toFixed(1); if (wy !== o.wyAlt) { o.wyAlt = wy; o.st.style.transform = `translate3d(0,${wy}px,0)`; }
           const k = `${f.toFixed(3)}|${r1.toFixed(3)}|${r2.toFixed(3)}|${r3.toFixed(3)}`; if (k === o.alt) continue; o.alt = k;
           o.voll.style.transform = `translate3d(${((f - 1) * 101).toFixed(2)}%,0,0)`;
@@ -365,8 +453,13 @@
           if (o.text) o.text.style.transform = `translate3d(0,${((1 - r3) * 115).toFixed(1)}%,0)`;
         }
         zband.pb += dt * .5 * sp;
-        const bk = `${X.toFixed(1)}|${sp.toFixed(3)}|${zband.pb.toFixed(3)}`;
-        if (zeitStift && bk !== zband.gemalt) { zband.gemalt = bk; maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp }); }
+        let bhv = null;
+        if (mausFein && zband.hv && !html.classList.contains("zs-werkzeug")) { const hv = zband.hv;
+          if (hv.an || Math.abs(hv.i.p) > .003 || Math.abs(hv.i.v) > .003) { const r0 = zeitBand.getBoundingClientRect();
+            if (hv.an && hv.maus && (hv.maus[1] < r0.top - 120 || hv.maus[1] > r0.bottom + 120)) hv.an = false;
+            if (mausFeder(hv, dt)) bhv = { x: hv.x.p - r0.left, y: hv.y.p - r0.top, i: hv.i.p, s: klemm(.066 * W, 70, 130) }; else { hv.i.p = hv.i.v = 0; } } }
+        const bk = `${X.toFixed(1)}|${sp.toFixed(3)}|${zband.pb.toFixed(3)}` + (bhv ? `|${bhv.x.toFixed(1)}|${bhv.y.toFixed(1)}|${bhv.i.toFixed(4)}` : "");
+        if (zeitStift && bk !== zband.gemalt) { zband.gemalt = bk; maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp, hv: bhv }); }
       }
     }
     if (rs.an && rs.sicht) {
@@ -415,7 +508,7 @@
         feder(S.q, S.ziel, 16, 1, dt);
         if (Math.abs(S.q.p - S.ziel) < 1e-4 && Math.abs(S.q.v) < 1e-4) { S.q.p = S.ziel; S.q.v = 0; }
         const q = klemm(S.q.p);
-        if (Math.abs(q - S.gemalt) > 1e-4) {
+        if (Math.abs(q - S.gemalt) > 1e-4 || (q === 1 && S.gemalt !== 1)) {
           if (S.gemalt < .02 && q >= .02) for (const T of S.teile) if (T.kreis) T.kick = 16;
           maleFlaeche(S, q, null, 0); S.gemalt = q; }
         if (q < .02) continue;
@@ -424,13 +517,14 @@
         if (T.kreis) {
           T.kick *= Math.exp(-dt * .8);
           T.winkel = (T.winkel + dt * (360 / 121 * (1 + 2.5 * sp) + T.kick)) % 360;
-          setzeLage(T, `rotate(${T.winkel.toFixed(3)}deg)`);
+          setzeLage(T, `rotate(${T.winkel.toFixed(3)}deg)`); T.cssTh = +T.winkel.toFixed(3) * Math.PI / 180; T.cssSc = 1;
         } else {
           T.ph1 += dt * TAU / 10.5 * (1 + .8 * sp); T.ph2 += dt * TAU / 7.5 * (1 + .5 * sp);
           const A = T.amp * .55 * (1 + .6 * sp), th = A * Math.sin(T.ph1), sc = 1 + T.ampS * Math.sin(T.ph2);
-          setzeLage(T, `rotate(${th.toFixed(3)}deg) scale(${sc.toFixed(5)})`);
+          setzeLage(T, `rotate(${th.toFixed(3)}deg) scale(${sc.toFixed(5)})`); T.cssTh = +th.toFixed(3) * Math.PI / 180; T.cssSc = +sc.toFixed(5);
         }
       }
+      if (mausFein && S.hv && S.gemalt === 1 && !html.classList.contains("zs-werkzeug")) mausTakt(S, jetzt, dt);
     }
     if (haltung) { const r0 = klemm((klemm(wk.p.p) - .22) / .6);
       feder(halt, r0, 90, 1, dt); const N = haltWoerter.length, Lw = 3, hp = klemm(halt.p);
@@ -509,9 +603,11 @@
   const fussUnten = $(".fuss-unten");
   if (fussUnten) ScrollTrigger.create({ trigger: fussUnten, start: "top 96%", once: true, onEnter: () => fussUnten.classList.add("an") });
   $$(".foto-maske").forEach(fm => {
-    const st = { trigger: fm, start: "top 92%", end: "top 30%", scrub: .8 };
-    gsap.fromTo($(".foto-vorhang", fm), { scaleY: 1 }, { scaleY: 0, ease: "power2.inOut", scrollTrigger: st });
-    gsap.fromTo($("img", fm), { scale: 1.12 }, { scale: 1, ease: "none", scrollTrigger: { ...st } });
+    const v = $(".foto-vorhang", fm), im = $("img", fm);
+    gsap.set(v, { scaleY: 1 }); gsap.set(im, { scale: 1.12 });
+    ScrollTrigger.create({ trigger: fm, start: "top bottom", once: true, onEnter: () => {
+      gsap.to(v, { scaleY: 0, duration: 1.05, ease: "power3.inOut" });
+      gsap.to(im, { scale: 1, duration: 1.7, ease: "power3.out" }); } });
   });
   const nav = $("#nav");
   let navY = 0;
@@ -559,6 +655,22 @@
   };
   const neu = erzwingen => { mass(); linienNeu(erzwingen === true); lage(); kopfAlt = ""; };
   addEventListener("resize", neu);
+  const bandNeu = () => { zband.gemalt = ""; LB.forEach(o => { o.alt = ""; o.lesbar = null; }); };
+  window.ZeitstrahlSeite = {
+    VORGABE: BAND_VORGABE,
+    setze: lagen => { ZL = lagen || {}; neu(); bandNeu(); },
+    lagen: () => ZL,
+    zuStation: i => { if (!zb.halt) return; const y = Math.round(zb.top + zb.halt[i + 1] * zb.lauf); lenis.scrollTo(y, { immediate: true });
+      const r = klemm((y - zb.top) / zb.lauf); zband.f.p = r; zband.f.v = 0; schub.p = 0; schub.v = 0; schub.ziel = 0; bandNeu(); return y; },
+    fahre: f => { const y = Math.round(zb.top + klemm(f) * zb.lauf); lenis.scrollTo(y, { immediate: true }); zband.f.p = klemm(f); zband.f.v = 0; schub.p = 0; schub.v = 0; bandNeu(); return y; },
+    halte: () => (zb.halt || []).slice(),
+    vorgaben: () => { const H0 = innerHeight, r = zeitBand.getBoundingClientRect(), b0 = $(".woher-buehne").getBoundingClientRect();
+      return { wellen: W / Math.max(760, W * 1.05), anzahl: W / Math.max(15, zb.h * .07), y: (r.top - b0.top + r.height / 2) / H0, h: r.height / H0 }; },
+    messe: () => { const b0 = $(".woher-buehne").getBoundingClientRect(), r = zeitBand.getBoundingClientRect();
+      return { band: { top: r.top - b0.top, h: r.height, w: r.width, res: zb.res, lw: zb.lw, inkUnten: zb.inkUnten }, seg: (zb.seg || []).map(g => g.slice()), stationen: LB.map(o => {
+        const u = o.unten.getBoundingClientRect(), bi = o.bild ? o.bild.getBoundingClientRect() : null;
+        return { jahr: o.jahrText, lesbar: !!o.lesbar, unten: [u.left, u.top, u.width, u.height], bild: bi && [bi.left - u.left, bi.top - u.top, bi.width, bi.height], bildAbs: bi && [bi.left, bi.top, bi.width, bi.height] }; }) }; },
+  };
   if (window.ResizeObserver) new ResizeObserver(() => { mass(); lage(); }).observe(document.body);
   ScrollTrigger.addEventListener("refresh", neu);
   neu();
