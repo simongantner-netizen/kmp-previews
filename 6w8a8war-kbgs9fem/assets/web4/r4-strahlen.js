@@ -229,7 +229,8 @@
     const rot = Math.max(-1, Math.min(1, del / MAUS.dreh)) * MAUS.dreh * g, f = 1 + MAUS.lang * g, co = Math.cos(rot), si = Math.sin(rot);
     const hx = (x2 - x1) / 2 * f, hy = (y2 - y1) / 2 * f, rx = hx * co - hy * si, ry = hx * si + hy * co;
     return [mx - rx, my - ry, mx + rx, my + ry, Math.min(1, e * (1 + MAUS.kraft * Math.max(0, g)))]; };
-  const maleTeil = (S, T, q, fl, th, hv) => {
+  const ATEM = { tief: .07, periode: 6.5, wellen: 1 }; let atemRampe = 1;
+  const maleTeil = (S, T, q, fl, th, hv, at) => {
     const mit = window.StrahlenMitschnitt ? (T.mitschnitt = []) : null;
     const x = T.x, d = T.d; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, T.c.width, T.c.height);
     if (!T.seg.length) return;
@@ -244,6 +245,7 @@
         const mx = (x1 + x2) / 2 - T.mitte[0], my = (y1 + y2) / 2 - T.mitte[1], ll = Math.hypot(mx, my) || 1, weg = (1 - (1 - (1 - u) ** 3)) * FLASH.flug * W2;
         dx = mx / ll * weg; dy = my / ll * weg;
       } else if (q < 1) { g = sanft((q * 1.4 - T.reihe[i]) / .4); if (g <= 0) continue; f = .45 + .55 * g; }
+      if (at != null) f *= 1 - ATEM.tief * atemRampe * (.5 - .5 * Math.cos(at - TAU * ATEM.wellen * T.reihe[i]));
       e *= g; if (e <= .003) continue;
       if (f !== 1) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; x1 = mx + (x1 - mx) * f; y1 = my + (y1 - my) * f; x2 = mx + (x2 - mx) * f; y2 = my + (y2 - my) * f; }
       x1 += dx; x2 += dx; y1 += dy; y2 += dy;
@@ -253,7 +255,7 @@
       strich(x, x1 * d, y1 * d, x2 * d, y2 * d, S.farbe, e, x.lineWidth);
     }
   };
-  const maleFlaeche = (S, q, fl, th) => { for (const T of S.teile) maleTeil(S, T, q, fl, th); };
+  const maleFlaeche = (S, q, fl, th, at) => { for (const T of S.teile) maleTeil(S, T, q, fl, th, null, at); };
   const setzeLage = (T, k) => { if (k !== T.alt) { T.alt = k; T.c.style.transform = k; } };
   const strahlenStill = () => { for (const S of STR) { if (!S.an) continue; maleFlaeche(S, 1, null, 0); S.gemalt = 1; for (const T of S.teile) setzeLage(T, ""); } };
   window.StrahlenSeite = { STR, zuHost, maus: mausFein, ruhe: an => { strahlenRuhe = !!an; if (an) strahlenStill(); }, neu: () => { lageStrahlen(); if (strahlenRuhe) strahlenStill(); } };
@@ -516,6 +518,8 @@
           maleFlaeche(S, q, null, 0); S.gemalt = q; }
         if (q < .02) continue;
       }
+      if (S.gemalt === 1 || S.atmet) { S.atem = (S.atem || 0) + dt * TAU / ATEM.periode; S.atmet = true;
+        const ak = S.atem.toFixed(2); if (ak !== S.atemAlt) { S.atemAlt = ak; atemRampe = sanft(klemm(S.atem / TAU)); maleFlaeche(S, 1, null, 0, S.atem); } }
       for (const T of S.teile) {
         if (T.kreis) {
           T.kick *= Math.exp(-dt * .8);
