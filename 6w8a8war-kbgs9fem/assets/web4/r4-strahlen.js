@@ -318,7 +318,7 @@
             aspectRatio: L.ar ? `1 / ${L.ar}` : "" });
           const im = $("img", bi); if (im) im.style.objectPosition = `${L.px != null ? L.px : 50}% ${L.py != null ? L.py : 50}%`; }
         else { ["left", "top", "right", "width", "aspectRatio"].forEach(k => { bi.style[k] = ""; }); const im = $("img", bi); if (im) im.style.objectPosition = ""; } });
-      LB.forEach(o => { o.links = o.st.offsetLeft; o.mitte = o.links + o.jahr.offsetLeft + o.jahr.offsetWidth / 2; o.alt = ""; o.lesbar = null;
+      LB.forEach(o => { o.links = o.st.offsetLeft; o.breit = o.st.offsetWidth; o.ausAlt = ""; o.unten.style.opacity = ""; o.mitte = o.links + o.jahr.offsetLeft + o.jahr.offsetWidth / 2; o.alt = ""; o.lesbar = null;
         const bi = o.bild; o.bildL = bi ? o.unten.offsetLeft + bi.offsetLeft : 0; o.bildR = bi ? o.bildL + bi.offsetWidth : 0; });
       const Wf = html.clientWidth;
       zb.rein = hoch ? .64 : .70; zb.halteBei = hoch ? .38 : .46; zb.raus = hoch ? .36 : .40;
@@ -445,6 +445,8 @@
           if (lesbar !== o.lesbar) { o.lesbar = lesbar; o.st.classList.toggle("lesbar", lesbar); if (!lesbar && o.st.classList.contains("zeigt")) zeigeBild(o, false); }
           feder(o.wy, welle(o.mitte, X, zb.w, zb.h, sp) * bandWert("reiten"), 70, .9, dt);
           const wy = o.wy.p.toFixed(1); if (wy !== o.wyAlt) { o.wyAlt = wy; o.st.style.transform = `translate3d(0,${wy}px,0)`; }
+          if (hoch) { const aus = klemm((o.links + X + o.breit - .12 * W) / (.25 * W)).toFixed(3);
+            if (aus !== o.ausAlt) { o.ausAlt = aus; o.unten.style.opacity = aus === "1.000" ? "" : aus; } }
           const k = `${f.toFixed(3)}|${r1.toFixed(3)}|${r2.toFixed(3)}|${r3.toFixed(3)}`; if (k === o.alt) continue; o.alt = k;
           o.voll.style.transform = `translate3d(${((f - 1) * 101).toFixed(2)}%,0,0)`;
           o.innen.style.transform = `translate3d(${((1 - f) * 101).toFixed(2)}%,0,0)`;
