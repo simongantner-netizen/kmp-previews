@@ -38,6 +38,7 @@
   const welleAmp = sp => bandWert("amp") * (1 + .45 * (sp || 0));
   const welle = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.sin(TAU * (X + bandWert("tempo") * off) / welleLam(cssW) + bandWert("phase"));
   const welleSteig = (X, off, cssW, cssH, sp) => cssH * welleAmp(sp) * Math.cos(TAU * (X + bandWert("tempo") * off) / welleLam(cssW) + bandWert("phase")) * TAU / welleLam(cssW);
+  const MAUS_DREH = 3.5 * Math.PI / 180, MAUS_LANG = .05, MAUS_KRAFT = .1;
   const bandReserve = cssH => window.ZEITBAND_OHNE_RESERVE ? 0 : Math.ceil(Math.max(0, cssH * welleAmp(.6) + .58 * cssH * bandWert("lang") + Math.max(1.2, cssH * bandWert("staerke")) - cssH / 2) + 3);
   const maleSpur = (c, x, cssW, cssH, o) => {
     const d = pixel(), res = bandReserve(cssH), w = Math.round(cssW * d), h = Math.round((cssH + 2 * res) * d);
@@ -57,7 +58,7 @@
       let a = tg + Math.PI / 2 - dreh, l = lang * (.4 + .6 * g);
       if (o.hv) { const ddx = o.hv.x * d - sx, ddy = o.hv.y * d - Y, ss = o.hv.s * d, mg = o.hv.i * Math.exp(-(ddx * ddx + ddy * ddy) / (2 * ss * ss));
         if (Math.abs(mg) > .004) { let del = Math.atan2(ddy, ddx) - a; del = ((del + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2;
-          a += Math.max(-1, Math.min(1, del / (10 * Math.PI / 180))) * (10 * Math.PI / 180) * mg; l *= 1 + .16 * mg; e = Math.min(1, e * (1 + .3 * Math.max(0, mg))); } }
+          a += Math.max(-1, Math.min(1, del / MAUS_DREH)) * MAUS_DREH * mg; l *= 1 + MAUS_LANG * mg; e = Math.min(1, e * (1 + MAUS_KRAFT * Math.max(0, mg))); } }
       const dx = Math.cos(a) * l / 2, dy = Math.sin(a) * l / 2;
       seg.push([sx - dx, Y - dy, sx + dx, Y + dy, e]); }
     entwirren(seg, 10, "zeit");
@@ -204,10 +205,10 @@
       S.gemalt = -1;
     }
   };
-  const FLASH = { staffel: .46, strich: .62, flug: .09, dauer: 1.3, winkel: 24 };
+  const FLASH = { staffel: .36, strich: .52, flug: .09, dauer: 1.05, winkel: 24 };
   const zurueck = u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
-  const MAUS = { sigma: 95, dreh: 10 * Math.PI / 180, lang: .16, kraft: .3 };
-  const mausFein = bewegt && matchMedia("(pointer: fine)").matches;
+  const MAUS = { sigma: 80, dreh: MAUS_DREH, lang: MAUS_LANG, kraft: MAUS_KRAFT };
+  const mausFein = false && bewegt && matchMedia("(pointer: fine)").matches;
   const abstandRechteck = (px, py, r) => Math.hypot(Math.max(r[0] - px, 0, px - r[2]), Math.max(r[1] - py, 0, py - r[3]));
   const zuHost = (T, lx, ly) => { const t = T.cssTh || 0, k = T.cssSc || 1, [ox, oy] = T.dreh, u = (lx - ox) * k, v = (ly - oy) * k;
     return [T.ox + ox + u * Math.cos(t) - v * Math.sin(t), T.oy + oy + u * Math.sin(t) + v * Math.cos(t)]; };
@@ -387,7 +388,7 @@
   const mausFeder = (hv, dt) => {
     if (hv.an && hv.maus) { if (Math.abs(hv.i.p) < .02) { hv.x.p = hv.maus[0]; hv.y.p = hv.maus[1]; hv.x.v = hv.y.v = 0; }
       feder(hv.x, hv.maus[0], 34, .85, dt); feder(hv.y, hv.maus[1], 34, .85, dt); }
-    feder(hv.i, hv.an ? 1 : 0, hv.an ? 20 : 8, hv.an ? .85 : .5, dt);
+    feder(hv.i, hv.an ? 1 : 0, hv.an ? 14 : 8, 1, dt);
     return hv.an || Math.abs(hv.i.p) > .003 || Math.abs(hv.i.v) > .003; };
   function mausTakt(S, jetzt, dt) {
     const hv = S.hv, r0 = (hv.an || hv.gemalt) ? S.host.getBoundingClientRect() : null;
@@ -490,7 +491,7 @@
       const p = klemm(wk.p.p), r = Math.pow(p, 1.15) * Math.hypot(wk.w, wk.h) * 1.01, k = p >= .999 ? "none" : `circle(${r.toFixed(1)}px at 0% 100%)`;
       if (k !== wk.alt) { wk.alt = k; warumBuehne.style.clipPath = k; }
       const voll = p > .97; if (voll !== wk.voll) { wk.voll = voll; navZustand(); }
-      if (p > .985) for (const S of STR) if (S.flash && S.flash.t0 < 0 && S.sicht && S.an) { S.flash.t0 = jetzt; S.flash.th.p = FLASH.winkel; S.flash.th.v = 0; }
+      if (p > .75) for (const S of STR) if (S.flash && S.flash.t0 < 0 && S.sicht && S.an) { S.flash.t0 = jetzt; S.flash.th.p = FLASH.winkel; S.flash.th.v = 0; }
     }
     if (!strahlenRuhe) for (const S of STR) {
       if (!S.an || !S.sicht) continue;

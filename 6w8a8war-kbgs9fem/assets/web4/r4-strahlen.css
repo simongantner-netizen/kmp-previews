@@ -282,8 +282,8 @@ html.bewegt .woher-person img { height: 100%; width: auto; max-width: none; max-
 html.bewegt .station-bild { position: absolute; z-index: 3; left: 0; top: calc(100% + 18px); width: var(--bild-b, min(34vw, 150px)); margin: 0;
   pointer-events: none; clip-path: inset(100% 0 0 0); transition: clip-path .85s var(--kurve) .05s; }
 html.bewegt .station-bild img { transform: scale(1.14) translate3d(0, 8%, 0); transition: transform 1.2s var(--kurve); }
-html.bewegt .station:is(.lesbar.zeigt, :focus-visible) .station-bild { clip-path: inset(0 0 0 0); }
-html.bewegt .station:is(.lesbar.zeigt, :focus-visible) .station-bild img { transform: none; }
+html.bewegt .station:is(.lesbar, :focus-visible) .station-bild { clip-path: inset(0 0 0 0); }
+html.bewegt .station:is(.lesbar, :focus-visible) .station-bild img { transform: none; }
 @media (hover: hover) {
   html.bewegt .station.lesbar .station-unten:hover .station-bild { clip-path: inset(0 0 0 0); }
   html.bewegt .station.lesbar .station-unten:hover .station-bild img { transform: none; }
@@ -294,8 +294,7 @@ html.bewegt .station:is(.lesbar.zeigt, :focus-visible) .station-bild img { trans
   html.bewegt .station-bild img { transform: scale(1.14) translate3d(6%, 0, 0); }
 }
 @media (hover: none) {
-  html.bewegt .station { cursor: pointer; }
-  html.bewegt .station-knopf { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 9px 14px 9px 16px; border: 0; border-radius: 999px;
+  html.bewegt .station-knopf { display: none; align-items: center; gap: 10px; margin-top: 16px; padding: 9px 14px 9px 16px; border: 0; border-radius: 999px;
     background: none; box-shadow: inset 0 0 0 1.5px var(--haar); color: var(--text); font: var(--gw-halb) 14px/1 var(--schrift); letter-spacing: -.005em; cursor: pointer;
     opacity: 0; transition: opacity .5s var(--kurve); }
   html.bewegt .station.lesbar .station-knopf { opacity: 1; }
