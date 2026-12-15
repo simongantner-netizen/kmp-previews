@@ -56,6 +56,7 @@
       const g = o.q === 1 ? 1 : sanft((jetzt - sx) / breit + .5);
       let e = dk * (.2 + .8 * g) * Math.min(1, sx / rand, (w - sx) / rand); if (e <= .003) continue;
       let a = tg + Math.PI / 2 - dreh, l = lang * (.4 + .6 * g);
+      if (o.at != null) { l *= 1 - .08 * (.5 - .5 * Math.cos(o.at - TAU * X / lam)); a += .03 * Math.sin(.8 * o.at - .7 * TAU * X / lam); }
       if (o.hv) { const ddx = o.hv.x * d - sx, ddy = o.hv.y * d - Y, ss = o.hv.s * d, mg = o.hv.i * Math.exp(-(ddx * ddx + ddy * ddy) / (2 * ss * ss));
         if (Math.abs(mg) > .004) { let del = Math.atan2(ddy, ddx) - a; del = ((del + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2;
           a += Math.max(-1, Math.min(1, del / MAUS_DREH)) * MAUS_DREH * mg; l *= 1 + MAUS_LANG * mg; e = Math.min(1, e * (1 + MAUS_KRAFT * Math.max(0, mg))); } }
@@ -131,6 +132,8 @@
     rolle: $(".station-rolle > span", st), satz: $(".station-satz > span", st), text: $(".station-text > span", st), mitte: 0, alt: "" }));
   const zb = { w: 1, h: 1, top: 0, lauf: 1, x0: 0, weg: 1, sticky: false, halt: null, res: 0 };
   let messLeinwand = null; const messKontext = () => (messLeinwand || (messLeinwand = document.createElement("canvas").getContext("2d")));
+  const ATEM = { tief: .08, tiefKreis: .16, periode: 6.5, ein: .65 };
+  const atemRampe = at => sanft(klemm(at / (TAU * ATEM.ein)));
   const SF = window.StrahlenFormen, LAGEN = window.StrahlenLagen || {};
   const TRAEGER = { kopf: ".hero", warum: ".warum-buehne", ansatz: ".ansatz", angebot: ".angebot", ueber: ".ueber", woher: ".woher-buehne",
     wirkung: ".wirkung", referenzen: ".ref-buehne", stimmen: ".stimmen-buehne", kontakt: ".kontakt", fuss: ".fuss" };
@@ -187,6 +190,8 @@
       const erst = mid(T.seg[0])[0], letzt = mid(T.seg[n - 1])[0], vorwaerts = erst >= letzt;
       T.reihe = T.seg.map((_, i) => n > 1 ? (vorwaerts ? i : n - 1 - i) / (n - 1) : 0);
     }
+    T.phase = kreis ? T.seg.map(g => { const [mx, my] = mid(g); return 3 * Math.atan2(my - T.form0[1], mx - T.form0[0]); }) : T.reihe.map(r => TAU * 1.25 * r);
+    T.tief = kreis ? ATEM.tiefKreis : ATEM.tief;
     const rand = T.seg.map(g => { const [mx, my] = mid(g), X = mx + x0, Y = my + y0; return Math.min(S.W - X, Y, X, S.H - Y); });
     const ord = rand.map((r, i) => i).sort((a, b) => rand[a] - rand[b]); T.aussen = new Array(n); ord.forEach((i, k) => { T.aussen[i] = n > 1 ? k / (n - 1) : 0; });
     T.alt = "";
@@ -205,7 +210,7 @@
       S.gemalt = -1;
     }
   };
-  const FLASH = { staffel: .36, strich: .52, flug: .09, dauer: 1.05, winkel: 24 };
+  const FLASH = { staffel: .55, strich: 1.0, flug: .07, dauer: 1.55, winkel: 18 };
   const zurueck = u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
   const MAUS = { sigma: 80, dreh: MAUS_DREH, lang: MAUS_LANG, kraft: MAUS_KRAFT };
   const mausFein = false && bewegt && matchMedia("(pointer: fine)").matches;
@@ -229,7 +234,6 @@
     const rot = Math.max(-1, Math.min(1, del / MAUS.dreh)) * MAUS.dreh * g, f = 1 + MAUS.lang * g, co = Math.cos(rot), si = Math.sin(rot);
     const hx = (x2 - x1) / 2 * f, hy = (y2 - y1) / 2 * f, rx = hx * co - hy * si, ry = hx * si + hy * co;
     return [mx - rx, my - ry, mx + rx, my + ry, Math.min(1, e * (1 + MAUS.kraft * Math.max(0, g)))]; };
-  const ATEM = { tief: .07, periode: 6.5, wellen: 1 }; let atemRampe = 1;
   const maleTeil = (S, T, q, fl, th, hv, at) => {
     const mit = window.StrahlenMitschnitt ? (T.mitschnitt = []) : null;
     const x = T.x, d = T.d; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, T.c.width, T.c.height);
@@ -241,11 +245,11 @@
       if (fl != null) {
         const u = klemm((fl - T.aussen[i] * FLASH.staffel) / FLASH.strich);
         if (u <= 0) continue;
-        f = Math.max(.05, zurueck(u)); g = sanft(u * 1.7);
+        f = .35 + .65 * (1 - (1 - u) ** 3); g = sanft(u);
         const mx = (x1 + x2) / 2 - T.mitte[0], my = (y1 + y2) / 2 - T.mitte[1], ll = Math.hypot(mx, my) || 1, weg = (1 - (1 - (1 - u) ** 3)) * FLASH.flug * W2;
         dx = mx / ll * weg; dy = my / ll * weg;
       } else if (q < 1) { g = sanft((q * 1.4 - T.reihe[i]) / .4); if (g <= 0) continue; f = .45 + .55 * g; }
-      if (at != null) f *= 1 - ATEM.tief * atemRampe * (.5 - .5 * Math.cos(at - TAU * ATEM.wellen * T.reihe[i]));
+      if (at != null) f *= 1 - (T.tief || ATEM.tief) * atemRampe(at) * (.5 - .5 * Math.cos(at - T.phase[i]));
       e *= g; if (e <= .003) continue;
       if (f !== 1) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; x1 = mx + (x1 - mx) * f; y1 = my + (y1 - my) * f; x2 = mx + (x2 - mx) * f; y2 = my + (y2 - my) * f; }
       x1 += dx; x2 += dx; y1 += dy; y2 += dy;
@@ -463,8 +467,9 @@
           if (hv.an || Math.abs(hv.i.p) > .003 || Math.abs(hv.i.v) > .003) { const r0 = zeitBand.getBoundingClientRect();
             if (hv.an && hv.maus && (hv.maus[1] < r0.top - 120 || hv.maus[1] > r0.bottom + 120)) hv.an = false;
             if (mausFeder(hv, dt)) bhv = { x: hv.x.p - r0.left, y: hv.y.p - r0.top, i: hv.i.p, s: klemm(.066 * W, 70, 130) }; else { hv.i.p = hv.i.v = 0; } } }
-        const bk = `${X.toFixed(1)}|${sp.toFixed(3)}|${zband.pb.toFixed(3)}` + (bhv ? `|${bhv.x.toFixed(1)}|${bhv.y.toFixed(1)}|${bhv.i.toFixed(4)}` : "");
-        if (zeitStift && bk !== zband.gemalt) { zband.gemalt = bk; maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp, hv: bhv }); }
+        const atBand = html.classList.contains("zs-werkzeug") ? null : (zband.at = (zband.at || 0) + dt * TAU / 6.5);
+        const bk = `${X.toFixed(1)}|${sp.toFixed(3)}|${zband.pb.toFixed(3)}|${atBand == null ? "" : atBand.toFixed(2)}` + (bhv ? `|${bhv.x.toFixed(1)}|${bhv.y.toFixed(1)}|${bhv.i.toFixed(4)}` : "");
+        if (zeitStift && bk !== zband.gemalt) { zband.gemalt = bk; maleSpur(zeitC, zeitStift, zb.w, zb.h, { off: X, jetzt: (hoch ? .52 : .56) * W, breit: .26 * W, pb: zband.pb, sp, hv: bhv, at: atBand }); }
       }
     }
     if (rs.an && rs.sicht) {
@@ -501,25 +506,24 @@
         const F = S.flash;
         if (F.t0 < 0) { if (S.gemalt !== 0) { maleFlaeche(S, 0, null, 0); S.gemalt = 0; } continue; }
         const t = (jetzt - F.t0) / 1000;
+        S.atem = (S.atem || 0) + dt * TAU / ATEM.periode;
         if (!F.fertig) {
-          feder(F.th, 0, 34, .62, dt);
-          maleFlaeche(S, 1, t, F.th.p * Math.PI / 180);
-          if (t > FLASH.dauer && Math.abs(F.th.p) < .05 && Math.abs(F.th.v) < .5) { F.fertig = true; maleFlaeche(S, 1, null, 0); S.gemalt = 1; }
-          continue;
-        }
-        if (S.gemalt !== 1) { maleFlaeche(S, 1, null, 0); S.gemalt = 1; }
+          feder(F.th, 0, 9, 1, dt);
+          maleFlaeche(S, 1, t, F.th.p * Math.PI / 180, S.atem);
+          if (t > FLASH.dauer && Math.abs(F.th.p) < .02) F.fertig = true;
+        } else maleFlaeche(S, 1, null, 0, S.atem);
+        S.gemalt = 1;
       } else {
         S.ziel = Math.max(S.ziel, klemm((H * .96 - (S.top - y)) / (H * .3)));
         feder(S.q, S.ziel, 16, 1, dt);
         if (Math.abs(S.q.p - S.ziel) < 1e-4 && Math.abs(S.q.v) < 1e-4) { S.q.p = S.ziel; S.q.v = 0; }
         const q = klemm(S.q.p);
-        if (Math.abs(q - S.gemalt) > 1e-4 || (q === 1 && S.gemalt !== 1)) {
-          if (S.gemalt < .02 && q >= .02) for (const T of S.teile) if (T.kreis) T.kick = 16;
-          maleFlaeche(S, q, null, 0); S.gemalt = q; }
+        if (q >= .02 && S.atem == null) { S.atem = 0; for (const T of S.teile) if (T.kreis) T.kick = 16; }
+        if (S.atem != null) { S.atem += dt * TAU / ATEM.periode; maleFlaeche(S, q, null, 0, S.atem); S.gemalt = q; }
+        else if (Math.abs(q - S.gemalt) > 1e-4) { maleFlaeche(S, q, null, 0); S.gemalt = q; }
         if (q < .02) continue;
       }
-      if (S.gemalt === 1 || S.atmet) { S.atem = (S.atem || 0) + dt * TAU / ATEM.periode; S.atmet = true;
-        const ak = S.atem.toFixed(2); if (ak !== S.atemAlt) { S.atemAlt = ak; atemRampe = sanft(klemm(S.atem / TAU)); maleFlaeche(S, 1, null, 0, S.atem); } }
+      const R = atemRampe(S.atem || 0);
       for (const T of S.teile) {
         if (T.kreis) {
           T.kick *= Math.exp(-dt * .8);
@@ -527,7 +531,7 @@
           setzeLage(T, `rotate(${T.winkel.toFixed(3)}deg)`); T.cssTh = +T.winkel.toFixed(3) * Math.PI / 180; T.cssSc = 1;
         } else {
           T.ph1 += dt * TAU / 10.5 * (1 + .8 * sp); T.ph2 += dt * TAU / 7.5 * (1 + .5 * sp);
-          const A = T.amp * .55 * (1 + .6 * sp), th = A * Math.sin(T.ph1), sc = 1 + T.ampS * Math.sin(T.ph2);
+          const A = R * T.amp * .55 * (1 + .6 * sp), th = A * Math.sin(T.ph1), sc = 1 + R * T.ampS * Math.sin(T.ph2);
           setzeLage(T, `rotate(${th.toFixed(3)}deg) scale(${sc.toFixed(5)})`); T.cssTh = +th.toFixed(3) * Math.PI / 180; T.cssSc = +sc.toFixed(5);
         }
       }
